@@ -5,7 +5,7 @@ import { useConnectionState } from "../ConnectionStateContext.jsx";
 const AvailableGames = () => {
     const { isConnected } = useConnectionState();
     const { rooms, setRooms } = useConnectionState();
-    const { isCreated, setIsCreated } = useConnectionState();
+    const { isCreated } = useConnectionState();
 
     useEffect(() => {
         console.log("useEffect ran");
