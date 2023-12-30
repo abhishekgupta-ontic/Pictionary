@@ -1,23 +1,30 @@
 import {socket} from "../socket.js";
+import React from "react";
 import {useEffect, useState} from "react";
 import {useConnectionState} from "../ConnectionStateContext.jsx";
 import {Link} from "react-router-dom";
+import JoinRoom from "./JoinRoom.jsx";
+import RoomJoinbtn from "./RoomJoinbtn.jsx";
 
 const AvailableGames = () => {
     const {isConnected} = useConnectionState();
     const {rooms, setRooms} = useConnectionState();
     const {isCreated} = useConnectionState();
 
+    const [roomSet, setRoomSet] = useState(new Set());
+
     useEffect(() => {
-        console.log("useEffect ran");
+        console.log("useEffect AvailableGames");
         if (!isConnected) {
             setRooms([]);
         }
         socket.emit("getRooms", (room) => {
             setRooms(room);
+            setRoomSet(new Set(room));
         });
         socket.on("addToGameList", (room) => {
             setRooms((rooms) => [...rooms, room]);
+            setRoomSet((roomSet) => new Set([...roomSet, room]));
         });
     }, [isConnected, isCreated]);
 
@@ -30,22 +37,38 @@ const AvailableGames = () => {
                     <thead className="text-xs uppercase bg-gray-700 dark:bg-gray-900 dark:text-gray-400">
                     </thead>
                     <tbody>
-                    {rooms.map((room) => (
-                        <tr
-                            key={room}
-                            className="bg-gray-600 border-b border-gray-700 dark:bg-gray-700 dark:border-gray-800"
-                        >
-                            <td className="px-6 py-4 font-medium whitespace-nowrap font-mono text-xl">
-                                🔥 {room}
-                            </td>
-                            <td className="px-6 py-4 text-right">
-                                <Link to={`/play/?room=${room}`}
-                                      className="bg-green-500 text-white font-bold py-2 px-4 rounded-md hover:bg-green-400 focus:outline-none focus:ring focus:border-green-300">
-                                    Join
-                                </Link>
-                            </td>
-                        </tr>
+                    {/*{rooms.map((room) => (*/}
+                    {/*    <tr*/}
+                    {/*        key={room}*/}
+                    {/*        className="bg-gray-600 border-b border-gray-700 dark:bg-gray-700 dark:border-gray-800"*/}
+                    {/*    >*/}
+                    {/*        <td className="px-6 py-4 font-medium whitespace-nowrap font-mono text-xl">*/}
+                    {/*            🔥 {room}*/}
+                    {/*        </td>*/}
+                    {/*        <td className="px-6 py-4 text-right">*/}
+                    {/*            <Link to={`/play/?room=${room}`}*/}
+                    {/*                  className="bg-green-500 text-white font-bold py-2 px-4 rounded-md hover:bg-green-400 focus:outline-none focus:ring focus:border-green-300">*/}
+                    {/*                Join*/}
+                    {/*            </Link>*/}
+                    {/*        </td>*/}
+                    {/*    </tr>*/}
+                    {/*))}*/}
+
+                    {Array.from(roomSet).map((room) => (
+                        <React.Fragment key={room}>
+                            <tr
+                                className="bg-gray-600 border-b border-gray-700 dark:bg-gray-700 dark:border-gray-800"
+                            >
+                                <td className="px-6 py-4 font-medium whitespace-nowrap font-mono text-xl">
+                                    🔥 {room}
+                                </td>
+                                <td className="px-6 py-4 text-right">
+                                    <RoomJoinbtn room={room}/>
+                                </td>
+                            </tr>
+                        </React.Fragment>
                     ))}
+
                     </tbody>
                 </table>
             </div>

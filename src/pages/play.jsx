@@ -1,8 +1,12 @@
-import React from 'react'
+import LeaveRoom from "../components/LeaveRoom.jsx";
+import MessageBox from "../components/MessageBox.jsx";
 
 const Play = () => {
     return (
-        <div>Play</div>
+        <main>
+            <LeaveRoom />
+            <MessageBox />
+        </main>
     )
 }
 export default Play

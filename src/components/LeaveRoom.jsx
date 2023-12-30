@@ -13,9 +13,9 @@ const LeaveRoom = () => {
     const navigate = useNavigate();
 
     function handleClick() {
-        console.log(room);
         socket.emit("leaveRoom", room, playerName);
-        console.log("leave room");
+        setRoomName("");
+        navigate("/");
     }
     return (
         <main>
