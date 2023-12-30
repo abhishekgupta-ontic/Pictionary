@@ -1,11 +1,12 @@
-import { socket } from "../socket.js";
-import { useEffect, useState } from "react";
-import { useConnectionState } from "../ConnectionStateContext.jsx";
+import {socket} from "../socket.js";
+import {useEffect, useState} from "react";
+import {useConnectionState} from "../ConnectionStateContext.jsx";
+import {Link} from "react-router-dom";
 
 const AvailableGames = () => {
-    const { isConnected } = useConnectionState();
-    const { rooms, setRooms } = useConnectionState();
-    const { isCreated } = useConnectionState();
+    const {isConnected} = useConnectionState();
+    const {rooms, setRooms} = useConnectionState();
+    const {isCreated} = useConnectionState();
 
     useEffect(() => {
         console.log("useEffect ran");
@@ -35,10 +36,10 @@ const AvailableGames = () => {
                                 🔥 {room}
                             </td>
                             <td className="px-6 py-4 text-right">
-                                <button
-                                    className="bg-green-500 text-white font-bold py-2 px-4 rounded-md hover:bg-green-400 focus:outline-none focus:ring focus:border-green-300">
+                                <Link to={`/play/?room=${room}`}
+                                      className="bg-green-500 text-white font-bold py-2 px-4 rounded-md hover:bg-green-400 focus:outline-none focus:ring focus:border-green-300">
                                     Join
-                                </button>
+                                </Link>
                             </td>
                         </tr>
                     ))}

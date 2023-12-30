@@ -1,9 +1,13 @@
 import {useState} from "react";
 import {socket} from "../socket.js";
+import {useConnectionState} from "../ConnectionStateContext.jsx";
+import {useNavigate} from 'react-router-dom';
 
 const JoinRoom = () => {
     const [roomName, setRoomName] = useState("");
-    const [playerName, setPlayerName] = useState("");
+    const {playerName, setPlayerName} = useConnectionState();
+
+    const navigate = useNavigate();
 
     function handleJoin() {
         if (roomName === "") {
@@ -16,8 +20,15 @@ const JoinRoom = () => {
         }
 
         socket.emit("joinRoom", roomName, playerName, (response) => {
-            console.log(response);
+            if (response.code === 200) {
+                console.log(response);
+                navigate(`/play/?room=${roomName}`);
+            } else {
+                alert(response.message);
+            }
         });
+
+
     }
 
     return (
@@ -28,12 +39,6 @@ const JoinRoom = () => {
                 type="text"
                 placeholder="Room Name"
                 onChange={(e) => setRoomName(e.target.value)}
-            />
-            <input
-                className="border-2 border-gray-500 rounded-md p-2 m-2"
-                type="text"
-                placeholder="Player Name"
-                onChange={(e) => setPlayerName(e.target.value)}
             />
             <button
                 onClick={handleJoin}

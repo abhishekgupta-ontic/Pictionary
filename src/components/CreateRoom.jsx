@@ -1,9 +1,14 @@
-import { useState } from "react";
-import { socket } from "../socket.js";
-import { useConnectionState } from "../ConnectionStateContext.jsx";
+import {useState} from "react";
+import {socket} from "../socket.js";
+import {useConnectionState} from "../ConnectionStateContext.jsx";
+import {useNavigate} from 'react-router-dom';
+
 const CreateRoom = () => {
     const [roomName, setRoomName] = useState("");
-    const { isCreated, setIsCreated } = useConnectionState();
+    const {isCreated, setIsCreated} = useConnectionState();
+
+    const navigate = useNavigate();
+
     function handleCreate() {
         if (roomName === "") {
             alert("Please enter a room name");
@@ -12,6 +17,7 @@ const CreateRoom = () => {
         socket.emit("createGame", roomName, (response) => {
             setIsCreated(!isCreated);
             console.log(response);
+            navigate(`/play/?room=${roomName}`);
         })
     }
 

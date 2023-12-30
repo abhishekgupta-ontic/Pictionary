@@ -3,17 +3,29 @@ import {useState} from "react";
 import AvailableGames from "../components/AvailableGames.jsx";
 import CreateRoom from "../components/CreateRoom.jsx";
 import JoinRoom from "../components/JoinRoom.jsx";
+import {useConnectionState} from "../ConnectionStateContext.jsx";
 
 const Home = () => {
+    const {isConnected, playerName} = useConnectionState();
+
     return (
-            <main>
+        <main>
+            {isConnected ? (
+                <>
+                    <h1 className="text-4xl text-center mt-8 font-mono">
+                        👋 Welcome to Pictionary! - {playerName}
+                    </h1>
+                    <AvailableGames/>
+                    <CreateRoom/>
+                    <JoinRoom/>
+                </>
+            ) : (
                 <h1 className="text-4xl text-center mt-8 font-mono">
-                    Welcome to Pictionary!
+                    🔗 Please connect to the server to play
                 </h1>
-                <AvailableGames/>
-                <CreateRoom/>
-                <JoinRoom/>
-            </main>
-    )
-}
-export default Home
+            )}
+        </main>
+    );
+};
+
+export default Home;
