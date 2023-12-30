@@ -4,7 +4,7 @@ import {useConnectionState} from "../ConnectionStateContext.jsx";
 import {useNavigate} from 'react-router-dom';
 
 const CreateRoom = () => {
-    const [roomName, setRoomName] = useState("");
+    const {roomName, setRoomName} = useConnectionState();
     const {isCreated, setIsCreated} = useConnectionState();
 
     const navigate = useNavigate();
@@ -30,6 +30,7 @@ const CreateRoom = () => {
                 className="border-2 border-gray-500 rounded-md p-2 m-2"
                 type="text"
                 placeholder="Room Name"
+                value={roomName}
                 onChange={(e) => setRoomName(e.target.value)}
             />
             <button
