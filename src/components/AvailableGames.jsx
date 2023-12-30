@@ -18,6 +18,12 @@ const AvailableGames = () => {
         });
     }, [isConnected, isCreated]);
 
+    useEffect(() => {
+        socket.on("addToGameList", (room) => {
+            setRooms((rooms) => [...rooms, room]);
+        });
+    }, []);
+
     return (
         <main className="container mx-auto mt-8 max-w-md border rounded-md bg-green-500">
             <h1 className="text-3xl text-center font-mono text-black mb-4 mt-4 bg-green-500">Available Rooms</h1>

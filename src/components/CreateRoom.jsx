@@ -16,8 +16,10 @@ const CreateRoom = () => {
         }
         socket.emit("createGame", roomName, (response) => {
             setIsCreated(!isCreated);
-            console.log(response);
-            navigate(`/play/?room=${roomName}`);
+            if (response.code == 400)
+                alert(response.message);
+            else
+                navigate(`/play/?room=${roomName}`);
         })
     }
 
