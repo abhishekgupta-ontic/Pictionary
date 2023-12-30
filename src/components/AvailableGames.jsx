@@ -16,13 +16,10 @@ const AvailableGames = () => {
         socket.emit("getRooms", (room) => {
             setRooms(room);
         });
-    }, [isConnected, isCreated]);
-
-    useEffect(() => {
         socket.on("addToGameList", (room) => {
             setRooms((rooms) => [...rooms, room]);
         });
-    }, []);
+    }, [isConnected, isCreated]);
 
     return (
         <main className="container mx-auto mt-8 max-w-md border rounded-md bg-green-500">
