@@ -28,6 +28,7 @@ io.on("connection", (client) => {
             return;
         }
         rooms.add(name);
+        client.join(name);
         console.log(`Room ${name} created`);
         res({code: 200, message: `Room ${name} created`});
 
@@ -43,16 +44,28 @@ io.on("connection", (client) => {
         }
 
         client.join(name);
-        console.log(`Joined Room ${name}`);
+        console.log(`${username} Joined ${name}`);
         res({code: 200, message: `Joined Room ${name}`});
 
-        // client.to(name).emit("Output", `User ${username} joined room ${name}`, username);
-        // console.log(`User ${username} joined room ${name}`);
+        io.to(name).emit("Join", `User ${username} joined`);
+    });
+
+//     leaveRoom
+    client.on("leaveRoom", (name, username) => {
+        client.leave(name);
+        io.to(name).emit("leave", `User ${username} left `);
+        console.log(`User ${username} left ${name}`);
     });
 
 //     getRooms
     client.on("getRooms", (res) => {
         res([...rooms]);
+    });
+
+//    send-chat-message
+    client.on("send-msg", (message, name, username) => {
+        console.log(`User ${username} sent message ${message} to ${name}`);
+        io.to(name).emit("recv-msg", message, username);
     });
 })
 
