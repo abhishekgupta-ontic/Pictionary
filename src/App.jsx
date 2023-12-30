@@ -3,6 +3,7 @@ import NavBar from "./components/NavBar.jsx";
 import {Routes, Route} from 'react-router-dom'
 import Home from './pages/Home.jsx'
 import {ConnectionStateProvider} from "./ConnectionStateContext.jsx";
+import Play from "./pages/play.jsx";
 
 function App() {
 
@@ -12,7 +13,7 @@ function App() {
                 <NavBar/>
                 <Routes>
                     <Route path="/" element={<Home/>}/>
-                    <Route path="/play" element={<h1> Game </h1>}/>
+                    <Route path="/play" element={<Play/>}/>
                 </Routes>
             </ConnectionStateProvider>
         </main>
