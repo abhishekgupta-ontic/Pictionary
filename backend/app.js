@@ -67,7 +67,24 @@ io.on("connection", (client) => {
         console.log(`User ${username} sent message ${message} to ${name}`);
         io.to(name).emit("recv-msg", message, username);
     });
+
+//     draw
+    client.on('draw', (data) => {
+        console.log("draw");
+        console.log(data);
+        client.broadcast.emit('draw', data);
+    });
+
+//     clearCanvas
+    client.on('clearCanvas', (name) => {
+        console.log("clearCanvas");
+        io.to(name).emit('clearCanvas');
+    });
 })
+
+io.on("disconnect", (client) => {
+    console.log('Client disconnected...', client.id);
+});
 
 server.listen(3000, () => {
     console.log('listening on *:3000');
