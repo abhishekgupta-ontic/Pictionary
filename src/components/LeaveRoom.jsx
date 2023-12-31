@@ -18,9 +18,12 @@ const LeaveRoom = () => {
         navigate("/");
     }
     return (
-        <main>
-            <div className="container mx-auto mt-8 max-w-md border rounded-md bg-green-500">
-                <button onClick={handleClick} className="bg-green-500 text-white font-bold py-2 px-4 rounded-md hover:bg-green-400 focus:outline-none focus:ring focus:border-green-300">
+        <main className="w-1/4">
+            <div className="p-4 flex flex-col h-full justify-between">
+                <button
+                    onClick={handleClick}
+                    className="bg-green-500 text-white font-bold py-2 px-4 rounded-md hover:bg-green-400 focus:outline-none focus:ring focus:border-green-300"
+                >
                     Leave
                 </button>
             </div>

@@ -1,6 +1,7 @@
 import { socket } from "../socket.js";
 import React, { useEffect, useState } from 'react';
 import { useConnectionState } from "../ConnectionStateContext.jsx";
+import LeaveRoom from "./LeaveRoom.jsx";
 
 const MessageBox = () => {
     const [messages, setMessages] = useState([]);
@@ -26,10 +27,11 @@ const MessageBox = () => {
     }
 
     return (
-        <main>
-            <div className="container mx-auto mt-8 max-w-md border rounded-md bg-green-500">
+        <main className="container mx-auto max-w-md border rounded-md text-left bg-gradient-to-b from-gray-800 to-gray-700">
+            <div className="container mx-auto max-w-md border text-left bg-yellow-200">
                 <h1 className="text-3xl text-center font-mono text-black pt-3 pb-3 bg-red-500">Message</h1>
-                <div className="relative overflow-x-auto max-h-60 overflow-y-auto bg-gradient-to-b from-gray-800 to-gray-700 p-4 rounded-md">
+                <div
+                    className="relative overflow-x-auto max-h-85 overflow-y-auto bg-gradient-to-b from-gray-800 to-gray-700 p-4 h-60">
                     {messages.map((msg, index) => (
                         <div
                             key={index}
@@ -37,14 +39,15 @@ const MessageBox = () => {
                                 msg.type === 'join' ? 'text-green-500' : (msg.type === 'leave' ? 'text-red-500' : 'text-black')
                             }`}
                         >
-                            <span className="px-6 py-4 font-medium whitespace-nowrap font-mono text-xl">
-                                🔥 {msg.content}
-                            </span>
+            <span className="px-6 py-4 font-medium whitespace-nowrap font-mono text-xl">
+                🔥 {msg.content}
+            </span>
                         </div>
                     ))}
                 </div>
+
             </div>
-            <div className="container mx-auto mt-8 max-w-md border rounded-md bg-green-500">
+            <div className="container max-w-md border rounded-md bg-green-500">
                 <input
                     className="border-2 border-gray-500 rounded-md p-2 m-2"
                     type="text"
@@ -58,6 +61,9 @@ const MessageBox = () => {
                 >
                     Send
                 </button>
+            </div>
+            <div>
+                <LeaveRoom/>
             </div>
         </main>
     );

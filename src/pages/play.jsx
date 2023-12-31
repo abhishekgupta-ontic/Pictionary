@@ -4,10 +4,9 @@ import PencilTool from "../components/canvas/PencilTool.jsx";
 
 const Play = () => {
     return (
-        <main>
-            <PencilTool />
-            <MessageBox />
-            <LeaveRoom />
+        <main className="container mx-auto flex">
+            <PencilTool/>
+            <MessageBox/>
         </main>
     )
 }

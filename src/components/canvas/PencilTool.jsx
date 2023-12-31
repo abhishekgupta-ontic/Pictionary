@@ -71,14 +71,21 @@ function App() {
 
 
     return (
-        <div>
+        <div className="flex items-start flex-col w-3/4 mr-4">
             <canvas
                 ref={canvasRef}
-                width="800"
+                width="1200"
                 height="600"
-                style={{ border: '1px solid #ccc' }}
+                className="border border-gray-300"
             />
-            <button onClick={() => { socket.emit('clearCanvas', roomName); }}>Clear</button>
+            <button
+                onClick={() => {
+                    socket.emit('clearCanvas', roomName);
+                }}
+                className="mt-4 bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 focus:outline-none"
+            >
+                Clear Canvas
+            </button>
         </div>
     );
 }
