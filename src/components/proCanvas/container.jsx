@@ -9,12 +9,13 @@ const DrawingBoard = () => {
     const [isDrawing, setIsDrawing] = useState(false);
     const canvasRef = useRef(null);
     const { roomName } = useConnectionState();
+    const { playerName } = useConnectionState();
 
     useEffect(() => {
         const canvas = canvasRef.current;
         const ctx = canvas.getContext('2d');
 
-        const handleCanvasData = (data) => {
+        const handleCanvasData = (data, username) => {
             const image = new Image();
             image.onload = function () {
                 ctx.drawImage(image, 0, 0);
@@ -65,7 +66,7 @@ const DrawingBoard = () => {
         if (timeoutRef.current !== undefined) clearTimeout(timeoutRef.current);
         timeoutRef.current = setTimeout(() => {
             const base64ImageData = canvas.toDataURL("image/png");
-            socket.emit("draw", base64ImageData);
+            socket.emit("draw", base64ImageData, playerName, roomName);
         }, 1000);
     };
 
@@ -135,7 +136,7 @@ const DrawingBoard = () => {
 
                     <button
                         onClick={() => {
-                            socket.emit('clearCanvas', roomName);
+                            socket.emit('clearCanvas', roomName, playerName);
                         }}
                         className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 focus:outline-none"
                     >

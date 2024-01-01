@@ -32,21 +32,23 @@ io.on("connection", (client) => {
     console.log('Client connected...', client.id);
 
 //     createGame
-    client.on("createGame", async (name, res) => {
+    client.on("createGame", async (name, username , res) => {
         try {
             const roomJson = {
                 "users": [{
-                    "username": "Bot Butcher",
+                    "socketId": client.id,
+                    "username": username,
                     "score": "0"
                 }],
                 "canvasState": {},
                 "chat": [{}],
                 "gameState": {
-                    "turn": null,
+                    "turn": client.id,
                     "currentWord": ""
                 },
                 "createdAt": new Date().toISOString()
             };
+
             const exists = await redisClient.exists(name);
             if (exists) {
                 console.log(`Room ${name} already exists - redis`);
@@ -86,6 +88,7 @@ io.on("connection", (client) => {
             }
 
             await redisClient.json_arrappend(name, '.users', {
+                "socketId": client.id,
                 "username": username,
                 "score": "0"
             });
@@ -115,7 +118,7 @@ io.on("connection", (client) => {
         try {
             const roomJson = await redisClient.json_get(name, '.');
             const users = roomJson.users;
-            const newUsers = users.filter(user => { if (user.username !== username) return user });
+            const newUsers = users.filter(user => { if (user.username !== username || user.socketId != client.id) return user });
             roomJson.users = newUsers;
             await redisClient.json_set(name, '.', roomJson);
 
@@ -147,17 +150,46 @@ io.on("connection", (client) => {
     });
 
 //     draw
-    client.on('draw', (data) => {
-        console.log("draw");
-        console.log(data);
-        client.broadcast.emit('draw', data);
+    client.on('draw', async (data, username, name) => {
+        try {
+            // console.log(data);
+            const turn = await redisClient.json_get(name, '.gameState.turn');
+            if (turn !== client.id) {
+                console.log("Not your turn");
+                return;
+            }
+
+            client.broadcast.emit('draw', data, username);
+        } catch (e) {
+            console.log(e);
+        }
     });
 
 //     clearCanvas
-    client.on('clearCanvas', (name) => {
-        console.log("clearCanvas");
-        io.to(name).emit('clearCanvas');
+    client.on('clearCanvas', async (name, username) => {
+        try {
+            const turn = await redisClient.json_get(name, '.gameState.turn');
+            if (turn !== client.id) {
+                console.log("Not your turn");
+                return;
+            }
+            console.log("clearCanvas");
+            io.to(name).emit('clearCanvas');
+        } catch (e) {
+            console.log(e);
+        }
     });
+
+//     getPlayerList & Stats
+    client.on("getPlayerList", async (name) => {
+        try {
+            const roomJson = await redisClient.json_get(name, '.');
+            console.log(roomJson);
+            io.to(name).emit("getPlayerList", roomJson.users);
+        } catch (e) {
+            console.log(e);
+        }
+    })
 })
 
 io.on("disconnect", (client) => {
