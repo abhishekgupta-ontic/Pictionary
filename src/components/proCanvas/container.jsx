@@ -1,0 +1,136 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { socket } from "../../socket.js";
+import { useConnectionState } from "../../ConnectionStateContext.jsx";
+
+const DrawingBoard = () => {
+    const [color, setColor] = useState('#000000');
+    const [size, setSize] = useState(2);
+    const [isDrawing, setIsDrawing] = useState(false);
+    const canvasRef = useRef(null);
+    const { roomName } = useConnectionState();
+
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext('2d');
+
+        const handleCanvasData = (data) => {
+            const image = new Image();
+            image.onload = function () {
+                ctx.drawImage(image, 0, 0);
+            };
+            image.src = data;
+        };
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        socket.on('clearCanvas', () => {
+            clearCanvas();
+        });
+
+        socket.on("draw", handleCanvasData);
+
+        return () => {
+            socket.off("draw", handleCanvasData);
+        };
+    }, []);
+
+    useEffect(() => {
+        if (canvasRef.current) {
+            const canvas = canvasRef.current;
+            const ctx = canvas.getContext('2d');
+
+            ctx.strokeStyle = color;
+            ctx.lineWidth = size;
+        }
+    }, [color, size]);
+
+    const drawOnCanvas = (e) => {
+        if (!isDrawing) return;
+
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext('2d');
+        const { offsetX, offsetY } = e.nativeEvent;
+
+        ctx.beginPath();
+        ctx.moveTo(lastMousePos.x, lastMousePos.y);
+        ctx.lineTo(offsetX, offsetY);
+        ctx.closePath();
+        ctx.stroke();
+
+        setLastMousePos({ x: offsetX, y: offsetY });
+
+        if (timeoutRef.current !== undefined) clearTimeout(timeoutRef.current);
+        timeoutRef.current = setTimeout(() => {
+            const base64ImageData = canvas.toDataURL("image/png");
+            socket.emit("draw", base64ImageData);
+        }, 1000);
+    };
+
+    const handleMouseDown = (e) => {
+        setIsDrawing(true);
+        setLastMousePos({ x: e.nativeEvent.offsetX, y: e.nativeEvent.offsetY });
+    };
+
+    const handleMouseUp = () => {
+        setIsDrawing(false);
+    };
+
+    const [lastMousePos, setLastMousePos] = useState({ x: 0, y: 0 });
+    const timeoutRef = useRef(null);
+
+    const changeColor = (e) => {
+        setColor(e.target.value);
+    };
+
+    const changeSize = (e) => {
+        setSize(e.target.value);
+    };
+
+    return (
+        <div className="flex items-start flex-col w-3/4 mr-4">
+            <div className="flex items-start flex-col w-3/4 mr-4">
+                <canvas
+                    width="1200"
+                    height="600"
+                    className="border border-gray-300"
+                    ref={canvasRef}
+                    onMouseDown={handleMouseDown}
+                    onMouseUp={handleMouseUp}
+                    onMouseMove={drawOnCanvas}
+                ></canvas>
+
+                <div className="flex items-center mt-4">
+                    <button
+                        onClick={() => {
+                            socket.emit('clearCanvas', roomName);
+                        }}
+                        className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 focus:outline-none"
+                    >
+                        Clear Canvas
+                    </button>
+
+                    <label className="text-white ml-4">Select Brush Color:</label>
+                    <input
+                        type="color"
+                        value={color}
+                        onChange={changeColor}
+                        className="ml-2 p-1 border border-gray-400 rounded appearance-none focus:outline-none"
+                    />
+
+                    <label className="text-white ml-4">Select Brush Size:</label>
+                    <input
+                        type="number"
+                        value={size}
+                        min="1"
+                        onChange={changeSize}
+                        className="ml-2 p-1 border border-gray-400 rounded appearance-none focus:outline-none"
+                    />
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default DrawingBoard;
