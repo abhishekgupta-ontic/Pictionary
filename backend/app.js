@@ -4,6 +4,17 @@ const app = express()
 const path = require('path')
 const {Server} = require("socket.io")
 
+const redis = require('ioredis-rejson');
+
+const redisClient = new redis({
+    port: 18829,          // Redis port
+    host: 'redis-18829.c267.us-east-1-4.ec2.cloud.redislabs.com',   // Redis host
+    password: 'j8DtiinZTW0k5FIz9eRvm27eZVB7gU6Z',   // Redis password
+});
+redisClient.on('connect', () => {
+    console.log('Connected to Redis Cloud successfully');
+});
+
 const server = http.createServer(app)
 const io = new Server(server, {
     cors: {
@@ -11,55 +22,122 @@ const io = new Server(server, {
     }
 })
 
-const rooms = new Set();
-rooms.add("room1");
-rooms.add("room2");
-rooms.add("room3");
+// const rooms = new Set();
+// rooms.add("room1");
+// rooms.add("room2");
+// rooms.add("room3");
 
 
 io.on("connection", (client) => {
     console.log('Client connected...', client.id);
 
 //     createGame
-    client.on("createGame", (name, res) => {
-        if (rooms.has(name)) {
-            console.log(`Room ${name} already exists`);
-            res({code: 400, message: `Room ${name} already exists`});
-            return;
-        }
-        rooms.add(name);
-        client.join(name);
-        console.log(`Room ${name} created`);
-        res({code: 200, message: `Room ${name} created`});
+    client.on("createGame", async (name, res) => {
+        try {
+            const roomJson = {
+                "users": [{
+                    "username": "Bot Butcher",
+                    "score": "0"
+                }],
+                "canvasState": {},
+                "chat": [{}],
+                "gameState": {
+                    "turn": null,
+                    "currentWord": ""
+                },
+                "createdAt": new Date().toISOString()
+            };
+            const exists = await redisClient.exists(name);
+            if (exists) {
+                console.log(`Room ${name} already exists - redis`);
+                res({code: 400, message: `Room ${name} already exists`});
+                return;
+            }
 
-        io.emit("addToGameList", name);
+            await redisClient.json_set(name, '.', roomJson);
+            console.log(`Room ${name} created - redis`);
+
+            // if (rooms.has(name)) {
+            //     console.log(`Room ${name} already exists`);
+            //     res({code: 400, message: `Room ${name} already exists`});
+            //     return;
+            // }
+
+            // rooms.add(name);
+            client.join(name);
+            // console.log(`Room ${name} created`);
+            res({code: 200, message: `Room ${name} created`});
+
+            io.emit("addToGameList", name);
+        } catch (e) {
+            console.log(e);
+            res({code: 500, message: `Internal Server Error`});
+        }
     });
 
 //     joinRoom
-    client.on("joinRoom", (name, username, res) => {
-        if (!rooms.has(name)) {
-            console.log(`Room ${name} does not exist`);
-            res({code: 404, message: `Room ${name} does not exist`});
-            return;
+    client.on("joinRoom", async (name, username, res) => {
+        try {
+            const exists = await redisClient.exists(name);
+            if (!exists) {
+                console.log(`Room ${name} does not exist - redis`);
+                res({code: 404, message: `Room ${name} does not exist`});
+                return;
+            }
+
+            await redisClient.json_arrappend(name, '.users', {
+                "username": username,
+                "score": "0"
+            });
+
+            console.log(await redisClient.json_get(name, '.'));
+            console.log(`${username} Joined ${name} - redis`);
+
+            // if (!rooms.has(name)) {
+            //     console.log(`Room ${name} does not exist`);
+            //     res({code: 404, message: `Room ${name} does not exist`});
+            //     return;
+            // }
+
+            client.join(name);
+            // console.log(`${username} Joined ${name}`);
+            res({code: 200, message: `Joined Room ${name}`});
+
+            io.to(name).emit("Join", `User ${username} joined`);
+        } catch (e) {
+            console.log(e);
+            res({code: 500, message: `Internal Server Error`});
         }
-
-        client.join(name);
-        console.log(`${username} Joined ${name}`);
-        res({code: 200, message: `Joined Room ${name}`});
-
-        io.to(name).emit("Join", `User ${username} joined`);
     });
 
 //     leaveRoom
-    client.on("leaveRoom", (name, username) => {
-        client.leave(name);
-        io.to(name).emit("leave", `User ${username} left `);
-        console.log(`User ${username} left ${name}`);
+    client.on("leaveRoom", async (name, username) => {
+        try {
+            const roomJson = await redisClient.json_get(name, '.');
+            const users = roomJson.users;
+            const newUsers = users.filter(user => { if (user.username !== username) return user });
+            roomJson.users = newUsers;
+            await redisClient.json_set(name, '.', roomJson);
+
+            console.log(await redisClient.json_get(name, '.'));
+
+            client.leave(name);
+            console.log(`User ${username} left ${name}`);
+            io.to(name).emit("leave", `User ${username} left `);
+        } catch (e) {
+            console.log(e);
+        }
     });
 
 //     getRooms
-    client.on("getRooms", (res) => {
-        res([...rooms]);
+    client.on("getRooms", async (res) => {
+        try {
+            const rooms = await redisClient.keys('*');
+            res(rooms);
+        } catch (e) {
+            console.log(e);
+            res([]);
+        }
     });
 
 //    send-chat-message
