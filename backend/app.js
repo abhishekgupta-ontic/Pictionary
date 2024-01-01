@@ -44,6 +44,7 @@ io.on("connection", (client) => {
                 "chat": [{}],
                 "gameState": {
                     "turn": client.id,
+                    "username": username,
                     "currentWord": ""
                 },
                 "createdAt": new Date().toISOString()
@@ -117,20 +118,24 @@ io.on("connection", (client) => {
     client.on("leaveRoom", async (name, username) => {
         try {
             const roomJson = await redisClient.json_get(name, '.');
-            const users = roomJson.users;
-            const newUsers = users.filter(user => { if (user.username !== username || user.socketId != client.id) return user });
+            const newUsers = roomJson.users.filter(user => user.username !== username || user.socketId !== client.id);
             roomJson.users = newUsers;
             await redisClient.json_set(name, '.', roomJson);
 
-            console.log(await redisClient.json_get(name, '.'));
+            if (roomJson.gameState.turn === client.id) {
+                const newTurn = { turn: newUsers[0]?.socketId, username: newUsers[0]?.username, currentWord: "" };
+                await redisClient.json_set(name, '.gameState', newTurn);
+            }
 
+            console.log(await redisClient.json_get(name, '.'));
             client.leave(name);
             console.log(`User ${username} left ${name}`);
-            io.to(name).emit("leave", `User ${username} left `);
+            io.to(name).emit("leave", `User ${username} left`);
         } catch (e) {
-            console.log(e);
+            console.error(e);
         }
     });
+
 
 //     getRooms
     client.on("getRooms", async (res) => {
@@ -186,6 +191,32 @@ io.on("connection", (client) => {
             const roomJson = await redisClient.json_get(name, '.');
             console.log(roomJson);
             io.to(name).emit("getPlayerList", roomJson.users);
+        } catch (e) {
+            console.log(e);
+        }
+    })
+
+//     getHost name
+    client.on("getHostName", async (name) => {
+        try {
+            const roomJson = await redisClient.json_get(name, '.');
+            const host = roomJson.users[0];
+            io.to(name).emit("getHostName", host);
+        } catch (e) {
+            console.log(e);
+        }
+    })
+
+//     startGame
+    client.on("startGame", async (name) => {
+        try {
+            await redisClient.json_set(name, '.gameState.turn', client.id);
+            io.to(name).emit("startGame");
+
+            setTimeout(() => {
+                io.to(name).emit("endGame");
+            }, 5000);
+
         } catch (e) {
             console.log(e);
         }
