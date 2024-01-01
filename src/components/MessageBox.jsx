@@ -2,6 +2,7 @@ import { socket } from "../socket.js";
 import React, { useEffect, useState } from 'react';
 import { useConnectionState } from "../ConnectionStateContext.jsx";
 import LeaveRoom from "./LeaveRoom.jsx";
+import CurrUsers from "./currUsers.jsx";
 
 const MessageBox = () => {
     const [messages, setMessages] = useState([]);
@@ -63,7 +64,7 @@ const MessageBox = () => {
                 </button>
             </div>
             <div>
-                <LeaveRoom/>
+                <CurrUsers/>
             </div>
         </main>
     );
