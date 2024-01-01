@@ -6,6 +6,7 @@ import {useNavigate} from 'react-router-dom';
 const CreateRoom = () => {
     const {roomName, setRoomName} = useConnectionState();
     const {isCreated, setIsCreated} = useConnectionState();
+    const {playerName, setPlayerName} = useConnectionState();
 
     const navigate = useNavigate();
 
@@ -14,7 +15,7 @@ const CreateRoom = () => {
             alert("Please enter a room name");
             return;
         }
-        socket.emit("createGame", roomName, (response) => {
+        socket.emit("createGame", roomName, playerName, (response) => {
             setIsCreated(!isCreated);
             if (response.code == 400)
                 alert(response.message);

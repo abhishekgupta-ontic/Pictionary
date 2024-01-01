@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { socket } from "../../socket.js";
 import { useConnectionState } from "../../ConnectionStateContext.jsx";
+import LeaveRoom from "../LeaveRoom.jsx";
 
 const DrawingBoard = () => {
     const [color, setColor] = useState('#000000');
@@ -140,6 +141,8 @@ const DrawingBoard = () => {
                     >
                         Clear Canvas
                     </button>
+
+                    <LeaveRoom />
                 </div>
 
             </div>
