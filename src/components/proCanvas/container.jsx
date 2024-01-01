@@ -88,6 +88,14 @@ const DrawingBoard = () => {
         setSize(e.target.value);
     };
 
+    const predefinedColors = [
+        { name: 'Black', value: '#000000' },
+        { name: 'Red', value: '#ff0000' },
+        { name: 'Green', value: '#00ff00' },
+        { name: 'Blue', value: '#0000ff' },
+        { name: 'Yellow', value: '#ffff00' },
+    ];
+
     return (
         <div className="flex items-start flex-col w-3/4 mr-4">
             <div className="flex items-start flex-col w-3/4 mr-4">
@@ -101,7 +109,29 @@ const DrawingBoard = () => {
                     onMouseMove={drawOnCanvas}
                 ></canvas>
 
-                <div className="flex items-center mt-4">
+                <div className="flex items-center mt-4 space-x-4">
+                    <label className="text-black">Select Brush Color:</label>
+                    <select
+                        value={color}
+                        onChange={changeColor}
+                        className="p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500"
+                    >
+                        {predefinedColors.map((predefinedColor, index) => (
+                            <option key={index} value={predefinedColor.value}>
+                                {predefinedColor.name}
+                            </option>
+                        ))}
+                    </select>
+
+                    <label className="text-black">Select Brush Size:</label>
+                    <input
+                        type="number"
+                        value={size}
+                        min="1"
+                        onChange={changeSize}
+                        className="p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500"
+                    />
+
                     <button
                         onClick={() => {
                             socket.emit('clearCanvas', roomName);
@@ -110,24 +140,8 @@ const DrawingBoard = () => {
                     >
                         Clear Canvas
                     </button>
-
-                    <label className="text-white ml-4">Select Brush Color:</label>
-                    <input
-                        type="color"
-                        value={color}
-                        onChange={changeColor}
-                        className="ml-2 p-1 border border-gray-400 rounded appearance-none focus:outline-none"
-                    />
-
-                    <label className="text-white ml-4">Select Brush Size:</label>
-                    <input
-                        type="number"
-                        value={size}
-                        min="1"
-                        onChange={changeSize}
-                        className="ml-2 p-1 border border-gray-400 rounded appearance-none focus:outline-none"
-                    />
                 </div>
+
             </div>
         </div>
     );
