@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { socket } from "../../socket.js";
 import { useConnectionState } from "../../ConnectionStateContext.jsx";
 import LeaveRoom from "../LeaveRoom.jsx";
+import StartGame from "../StartGame.jsx";
 
 const DrawingBoard = () => {
     const [color, setColor] = useState('#000000');
@@ -67,7 +68,7 @@ const DrawingBoard = () => {
         timeoutRef.current = setTimeout(() => {
             const base64ImageData = canvas.toDataURL("image/png");
             socket.emit("draw", base64ImageData, playerName, roomName);
-        }, 1000);
+        }, 50);
     };
 
     const handleMouseDown = (e) => {
@@ -131,7 +132,7 @@ const DrawingBoard = () => {
                         value={size}
                         min="1"
                         onChange={changeSize}
-                        className="p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500"
+                        className="p-2 border w-20 border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500"
                     />
 
                     <button
@@ -144,6 +145,8 @@ const DrawingBoard = () => {
                     </button>
 
                     <LeaveRoom />
+
+                    <StartGame />
                 </div>
 
             </div>
