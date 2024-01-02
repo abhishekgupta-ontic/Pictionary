@@ -125,6 +125,7 @@ io.on("connection", (client) => {
             if (roomJson.gameState.turn === client.id) {
                 const newTurn = { turn: newUsers[0]?.socketId, username: newUsers[0]?.username, currentWord: "" };
                 await redisClient.json_set(name, '.gameState', newTurn);
+                io.to(name).emit("getHostName", newTurn);
             }
 
             console.log(await redisClient.json_get(name, '.'));
@@ -199,8 +200,7 @@ io.on("connection", (client) => {
 //     getHost name
     client.on("getHostName", async (name) => {
         try {
-            const roomJson = await redisClient.json_get(name, '.');
-            const host = roomJson.users[0];
+            const host = await redisClient.json_get(name, '.gameState');
             io.to(name).emit("getHostName", host);
         } catch (e) {
             console.log(e);
@@ -219,9 +219,21 @@ io.on("connection", (client) => {
             setTimeout(async () => {
                 io.to(name).emit("endGame");
                 io.to(name).emit("recv-msg", `Game ended`, "Server");
+
                 const roomJson = await redisClient.json_get(name, '.');
-                console.log(roomJson);
                 io.to(name).emit("getPlayerList", roomJson.users);
+
+                // change turn to next player
+                const users = roomJson.users;
+                const currTurn = await redisClient.json_get(name, '.gameState.turn');
+                const currIdx = users.findIndex(user => user.socketId === currTurn);
+                const nextIdx = (currIdx + 1) % users.length;
+                const nextTurn = users[nextIdx].socketId;
+                const nextUsername = users[nextIdx].username;
+                const newTurn = { turn: nextTurn, username: nextUsername, currentWord: "" };
+                await redisClient.json_set(name, '.gameState', newTurn);
+                io.to(name).emit("getHostName", newTurn);
+                console.log("Jay Sabva");
                 console.log("game ended at " + name);
             }, 10000);
 
