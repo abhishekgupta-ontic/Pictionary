@@ -208,19 +208,49 @@ io.on("connection", (client) => {
     })
 
 //     startGame
-    client.on("startGame", async (name) => {
+    client.on("startGame", async (name, word) => {
         try {
             await redisClient.json_set(name, '.gameState.turn', client.id);
+            await redisClient.json_set(name, '.gameState.currentWord', word);
+            console.log(await redisClient.json_get(name, '.gameState'));
             io.to(name).emit("startGame");
-
-            setTimeout(() => {
+            io.to(name).emit("recv-msg", `Game started`, "Server");
+            console.log("game started at " + name);
+            setTimeout(async () => {
                 io.to(name).emit("endGame");
-            }, 5000);
+                io.to(name).emit("recv-msg", `Game ended`, "Server");
+                const roomJson = await redisClient.json_get(name, '.');
+                console.log(roomJson);
+                io.to(name).emit("getPlayerList", roomJson.users);
+                console.log("game ended at " + name);
+            }, 10000);
 
         } catch (e) {
             console.log(e);
         }
     })
+
+//     isGuessRight
+    client.on("isGuessRight", async (name, username, word) => {
+        try {
+            const currWord = await redisClient.json_get(name, '.gameState.currentWord');
+            if (currWord === word) {
+                io.to(name).emit("recv-msg", `${username} guessed the word correctly`, "Server");
+                const roomJson = await redisClient.json_get(name, '.');
+                const user = roomJson.users.find(user => user.username === username);
+                user.score = parseInt(user.score) + 1;
+                await redisClient.json_set(name, '.users', roomJson.users);
+                console.log("right");
+            }
+            else
+            {
+                io.to(name).emit("recv-msg", word, username);
+            }
+        } catch (e) {
+            console.log(e);
+        }
+    })
+
 })
 
 io.on("disconnect", (client) => {
