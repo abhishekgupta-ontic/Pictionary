@@ -35,7 +35,7 @@ const CurrUsers = () => {
     return (
         <div className="">
             <div className="bg-yellow-200 flex items-center justify-between p-4 mb-4">
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Current Users</h1>
+                <h1 className="text-2xl font-semibold text-gray-900 dark:text-black">Current Users</h1>
                 <button
                     onClick={refreshPlayerList}
                     className="bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 focus:outline-none"
@@ -43,13 +43,13 @@ const CurrUsers = () => {
                     Refresh
                 </button>
             </div>
-            <ul className="p-4 max-w-md divide-y divide-gray-200 dark:divide-gray-700">
+            <ul className="relative overflow-x-auto max-h-85 overflow-y-auto bg-gradient-to-b from-gray-800 to-gray-700 p-4 h-60">
                 {players.map((player, index) => (
                     <li key={index} className="pb-3 sm:pb-4">
                         <div className="flex items-center space-x-4 rtl:space-x-reverse">
                             <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
-                                    {player.username}
+                                <p className="truncate font-medium text-gray-900 dark:text-white whitespace-nowrap font-mono text-xl">
+                                    {index + 1}) {player.username}
                                 </p>
                             </div>
                             <div

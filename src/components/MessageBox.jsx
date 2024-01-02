@@ -29,6 +29,9 @@ const MessageBox = () => {
 
     return (
         <main className="container mx-auto max-w-md border rounded-md text-left bg-gradient-to-b from-gray-800 to-gray-700">
+            <div>
+                <CurrUsers/>
+            </div>
             <div className="container mx-auto max-w-md border text-left bg-yellow-200">
                 <h1 className="text-3xl text-center font-mono text-black pt-3 pb-3 bg-red-500">Message</h1>
                 <div
@@ -48,9 +51,9 @@ const MessageBox = () => {
                 </div>
 
             </div>
-            <div className="container max-w-md border rounded-md bg-green-500">
+            <div className="container max-w-md border mb-0">
                 <input
-                    className="border-2 border-gray-500 rounded-md p-2 m-2"
+                    className="border-2 border-gray-500 p-2 w-3/4"
                     type="text"
                     placeholder="Message"
                     value={message}
@@ -58,13 +61,10 @@ const MessageBox = () => {
                 />
                 <button
                     onClick={sendMessage}
-                    className="bg-green-500 text-white font-bold py-2 px-4 rounded-md hover:bg-green-400 focus:outline-none focus:ring focus:border-green-300"
+                    className="w-1/4 bg-green-500 text-white font-bold py-2 px-4 hover:bg-green-400 focus:outline-none focus:ring focus:border-green-300"
                 >
                     Send
                 </button>
-            </div>
-            <div>
-                <CurrUsers/>
             </div>
         </main>
     );
