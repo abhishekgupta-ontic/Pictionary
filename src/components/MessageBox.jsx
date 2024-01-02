@@ -9,6 +9,7 @@ const MessageBox = () => {
     const [message, setMessage] = useState("");
     const { roomName, setRoomName } = useConnectionState();
     const { playerName, setPlayerName } = useConnectionState();
+    const {isStarted, setIsStarted} = useConnectionState();
 
     useEffect(() => {
         socket.on("Join", (message) => {
@@ -23,6 +24,11 @@ const MessageBox = () => {
     }, []);
 
     function sendMessage() {
+        if (isStarted) {
+            socket.emit("isGuessRight", roomName, playerName, message);
+            setMessage("");
+            return;
+        }
         socket.emit("send-msg", message, roomName, playerName);
         setMessage("");
     }
@@ -43,7 +49,7 @@ const MessageBox = () => {
                                 msg.type === 'join' ? 'text-green-500' : (msg.type === 'leave' ? 'text-red-500' : 'text-black')
                             }`}
                         >
-            <span className="px-6 py-4 font-medium whitespace-nowrap font-mono text-xl">
+            <span className="block p-1 text-wrap font-medium font-mono text-xl">
                 🔥 {msg.content}
             </span>
                         </div>
