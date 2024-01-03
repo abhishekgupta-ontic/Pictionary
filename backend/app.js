@@ -107,7 +107,7 @@ io.on("connection", (client) => {
             // console.log(`${username} Joined ${name}`);
             res({code: 200, message: `Joined Room ${name}`});
 
-            io.to(name).emit("Join", `User ${username} joined`);
+            io.to(name).emit("Join", `👋🏻 ${username} joined`);
         } catch (e) {
             console.log(e);
             res({code: 500, message: `Internal Server Error`});
@@ -131,7 +131,7 @@ io.on("connection", (client) => {
             console.log(await redisClient.json_get(name, '.'));
             client.leave(name);
             console.log(`User ${username} left ${name}`);
-            io.to(name).emit("leave", `User ${username} left`);
+            io.to(name).emit("leave", `🏃 ${username} left`);
         } catch (e) {
             console.error(e);
         }
@@ -215,11 +215,11 @@ io.on("connection", (client) => {
             console.log(await redisClient.json_get(name, '.gameState'));
             io.to(name).emit("startGame");
             io.to(name).emit("wordLength", word.length);
-            io.to(name).emit("recv-msg", `Game started`, "Server");
+            io.to(name).emit("recv-msg", `Game started`, "🚀");
             console.log("game started at " + name);
             setTimeout(async () => {
                 io.to(name).emit("endGame");
-                io.to(name).emit("recv-msg", `Game ended`, "Server");
+                io.to(name).emit("recv-msg", `Game ended`, "📢");
 
                 const roomJson = await redisClient.json_get(name, '.');
                 io.to(name).emit("getPlayerList", roomJson.users);
@@ -248,7 +248,11 @@ io.on("connection", (client) => {
         try {
             const currWord = await redisClient.json_get(name, '.gameState.currentWord');
             if (currWord === word) {
-                io.to(name).emit("recv-msg", `${username} guessed the word correctly`, "Server");
+                const joy = ["🥳", "🎊", "🔥", "🎉", "💥", "🎇", "🎆", "🎯"];
+                const randomIndex = Math.floor(Math.random() * joy.length);
+                const randomJoy = joy[randomIndex];
+
+                io.to(name).emit("recv-msg", `${randomJoy} ${username} guessed the word correctly`, "📢");
                 const roomJson = await redisClient.json_get(name, '.');
                 const user = roomJson.users.find(user => user.username === username);
                 user.score = parseInt(user.score) + 1;
