@@ -100,57 +100,59 @@ const DrawingBoard = () => {
     ];
 
     return (
-        <div className="flex items-start flex-col w-3/4 mr-4">
-            <div className="flex items-start flex-col w-3/4 mr-4">
+        <div className="flex items-start flex-col w-3/4 mr-0.2">
+            <div className="flex items-start flex-col w-full">
                 <canvas
-                    width="1200"
+                    width="1140"
                     height="600"
-                    className="border border-gray-300"
+                    className="border-4 border-slate-600 border-double"
                     ref={canvasRef}
                     onMouseDown={handleMouseDown}
                     onMouseUp={handleMouseUp}
                     onMouseMove={drawOnCanvas}
                 ></canvas>
+            </div>
 
-                <div className="flex items-center mt-4 space-x-4">
-                    <label className="text-black">Select Brush Color:</label>
-                    <select
-                        value={color}
-                        onChange={changeColor}
-                        className="p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500"
-                    >
-                        {predefinedColors.map((predefinedColor, index) => (
-                            <option key={index} value={predefinedColor.value}>
-                                {predefinedColor.name}
-                            </option>
-                        ))}
-                    </select>
+            <div className="flex items-center mt-4 space-x-4">
+                <label className="text-black font-semibold">🖌 Color:</label>
+                <select
+                    value={color}
+                    onChange={changeColor}
+                    className="p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500"
+                    style={{backgroundColor: color}}
+                >
+                    {predefinedColors.map((predefinedColor, index) => (
+                        <option key={index} value={predefinedColor.value}
+                                style={{backgroundColor: predefinedColor.value}}>
+                            {predefinedColor.name}
+                        </option>
+                    ))}
+                </select>
 
-                    <label className="text-black">Select Brush Size:</label>
-                    <input
-                        type="number"
-                        value={size}
-                        min="1"
-                        onChange={changeSize}
-                        className="p-2 border w-20 border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500"
-                    />
+                <label className="text-black font-semibold">📏 Select Size:</label>
+                <input
+                    type="number"
+                    value={size}
+                    min="1"
+                    onChange={changeSize}
+                    className="p-2 border w-20 border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500"
+                />
 
-                    <button
-                        onClick={() => {
-                            socket.emit('clearCanvas', roomName, playerName);
-                        }}
-                        className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 focus:outline-none"
-                    >
-                        Clear Canvas
-                    </button>
+                <button
+                    onClick={() => {
+                        socket.emit('clearCanvas', roomName, playerName);
+                    }}
+                    className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 focus:outline-none"
+                >
+                    Clear Canvas
+                </button>
 
-                    <LeaveRoom />
+                <LeaveRoom/>
 
-                    <StartGame />
-                </div>
-
+                <StartGame/>
             </div>
         </div>
+
     );
 };
 

@@ -21,8 +21,8 @@ const Home = () => {
                 </div>
             ) : (
                 <div>
-                <h1 className="text-4xl text-center mt-8 font-mono">
-                    🔗 Please connect to the server to play
+                <h1 className="text-4xl text-center mt-12 font-mono">
+                    🔗 Please connect to the server to play 🎮
                 </h1>
                 </div>
             )}
