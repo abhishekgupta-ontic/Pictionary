@@ -214,6 +214,7 @@ io.on("connection", (client) => {
             await redisClient.json_set(name, '.gameState.currentWord', word);
             console.log(await redisClient.json_get(name, '.gameState'));
             io.to(name).emit("startGame");
+            io.to(name).emit("wordLength", word.length);
             io.to(name).emit("recv-msg", `Game started`, "Server");
             console.log("game started at " + name);
             setTimeout(async () => {
