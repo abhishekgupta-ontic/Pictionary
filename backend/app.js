@@ -47,6 +47,7 @@ io.on("connection", (client) => {
                     "username": username,
                     "currentWord": ""
                 },
+                "turnTaken": 0,
                 "createdAt": new Date().toISOString()
             };
 
@@ -118,6 +119,7 @@ io.on("connection", (client) => {
     client.on("leaveRoom", async (name, username) => {
         try {
             const roomJson = await redisClient.json_get(name, '.');
+            roomJson.turnTaken -= 1;
             const newUsers = roomJson.users.filter(user => user.username !== username || user.socketId !== client.id);
             roomJson.users = newUsers;
             await redisClient.json_set(name, '.', roomJson);
@@ -132,6 +134,7 @@ io.on("connection", (client) => {
             client.leave(name);
             console.log(`User ${username} left ${name}`);
             io.to(name).emit("leave", `🏃 ${username} left`);
+            io.to(name).emit("getPlayerList", roomJson.users);
         } catch (e) {
             console.error(e);
         }
@@ -210,13 +213,16 @@ io.on("connection", (client) => {
 //     startGame
     client.on("startGame", async (name, word) => {
         try {
-            await redisClient.json_set(name, '.gameState.turn', client.id);
+            let turnTaken = await redisClient.json_get(name, '.turnTaken');
+            // await redisClient.json_set(name, '.gameState.turn', client.id);
+            // console.log(await redisClient.json_get(name, '.gameState'));
+
             await redisClient.json_set(name, '.gameState.currentWord', word);
-            console.log(await redisClient.json_get(name, '.gameState'));
             io.to(name).emit("startGame");
             io.to(name).emit("wordLength", word.length);
             io.to(name).emit("recv-msg", `Game started`, "🚀");
             console.log("game started at " + name);
+
             setTimeout(async () => {
                 io.to(name).emit("endGame");
                 io.to(name).emit("recv-msg", `Game ended`, "📢");
@@ -224,6 +230,14 @@ io.on("connection", (client) => {
                 const roomJson = await redisClient.json_get(name, '.');
                 io.to(name).emit("getPlayerList", roomJson.users);
 
+                turnTaken += 1;
+                if (turnTaken === roomJson.users.length) {
+                    io.to(name).emit("wholeGameEnd", roomJson.users);
+                    await redisClient.del(name);
+                    console.log("game deleted at " + name);
+                    return;
+                }
+                await redisClient.json_set(name, '.turnTaken', turnTaken);
                 // change turn to next player
                 const users = roomJson.users;
                 const currTurn = await redisClient.json_get(name, '.gameState.turn');
