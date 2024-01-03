@@ -22,7 +22,7 @@ const NavBar = () => {
     return (
         <main>
             <nav className="bg-blue-400">
-                <div className="container mx-auto flex justify-between items-center p-4">
+                <div className="container mx-auto flex justify-between items-center p-4 h-19">
                     <Link
                         to="/"
                         className="text-4xl text-white font-mono font-bold hover:underline"
@@ -36,12 +36,11 @@ const NavBar = () => {
                     <div className="ml-auto flex items-center">
                         {isConnected ? (
                             <div className="mr-4">
-                                {/* CSS for player name when connected */}
                                 <h1 className="text-2xl text-white font-mono">Username: {playerName}</h1>
                             </div>
                         ) : (
                             <input
-                                className="border-2 border-gray-500 rounded-md p-2 m-2"
+                                className="border-2 border-gray-500 rounded-md mr-4 px-2 py-1.5 font-mono"
                                 type="text"
                                 placeholder="Player Name"
                                 value={playerName}
