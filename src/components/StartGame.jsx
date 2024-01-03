@@ -9,6 +9,7 @@ const StartGame = () => {
     const [hostName, setHostName] = useState([]);
     const [timer, setTimer] = useState(0);
     const [currWord, setCurrWord] = useState("");
+    const [wordLength, setWordLength] = useState(0);
 
     useEffect(() => {
         socket.emit("getHostName", roomName);
@@ -26,6 +27,10 @@ const StartGame = () => {
             setIsStarted(false);
         });
 
+        socket.on("wordLength", (wordLength) => {
+            setWordLength(wordLength);
+        });
+
         const timerInterval = setInterval(() => {
             if (isStarted && timer > 0) {
                 setTimer((prevTimer) => prevTimer - 1);
@@ -37,6 +42,7 @@ const StartGame = () => {
             socket.off("startGame");
             socket.off("getHostName");
             socket.off("endGame");
+            socket.off("wordLength");
         };
     }, [isStarted, timer, roomName]); // Include isStarted, timer, and roomName in the dependency array
 
@@ -44,7 +50,11 @@ const StartGame = () => {
         <div>
             {isStarted ? (
                 <div>
-                    <p className="font-bold text-gray-800 whitespace-nowrap">
+                    <p className={`font-semibold text-lg text-${hostName.turn === socket.id ? 'green' : 'blue'}-500 whitespace-nowrap`}>
+                        {/* if host is this user then show the word else show that word as  ___ as its length */}
+                        {hostName.turn === socket.id ? <span>Your word is: <span className="font-bold">{currWord}</span></span> : `Correct word is: ${"_ ".repeat(wordLength)}`}
+                    </p>
+                    <p className={`font-bold text-${timer > 0 ? 'yellow' : 'red'}-500 whitespace-nowrap`}>
                         {timer > 0 ? `Time remaining: ${timer} seconds` : 'Game in progress'}
                     </p>
                 </div>
@@ -62,7 +72,7 @@ const StartGame = () => {
                     </button>
                 ) : (
                     <div>
-                        <p className="font-bold text-gray-800 text-nowrap " style={{ whiteSpace: 'nowrap' }}>
+                    <p className="font-bold text-gray-800 text-nowrap " style={{ whiteSpace: 'nowrap' }}>
                             Waiting for <span className="text-blue-600">{hostName.username}</span> to start the game
                         </p>
                     </div>
