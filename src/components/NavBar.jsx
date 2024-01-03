@@ -25,19 +25,19 @@ const NavBar = () => {
                 <div className="container mx-auto flex justify-between items-center p-4">
                     <Link
                         to="/"
-                        className="text-2xl text-white font-mono hover:underline"
+                        className="text-4xl text-white font-mono font-bold hover:underline"
                     >
-                        Home
+                        🎨Pictionary🖌
                     </Link>
-                    <div className="flex items-center justify-center flex-grow">
-                        {/* Centered container */}
-                        <h1 className="text-4xl text-white font-mono">Pictionary</h1>
-                    </div>
+                    {/*<div className="flex items-center justify-center flex-grow">*/}
+                    {/*    /!* Centered container *!/*/}
+                    {/*    <h1 className="text-4xl text-white font-mono">Pictionary</h1>*/}
+                    {/*</div>*/}
                     <div className="ml-auto flex items-center">
                         {isConnected ? (
                             <div className="mr-4">
                                 {/* CSS for player name when connected */}
-                                <h1 className="text-xl text-white font-mono">Username: {playerName}</h1>
+                                <h1 className="text-2xl text-white font-mono">Username: {playerName}</h1>
                             </div>
                         ) : (
                             <input

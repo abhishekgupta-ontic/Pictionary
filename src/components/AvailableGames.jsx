@@ -30,9 +30,9 @@ const AvailableGames = () => {
 
     return (
         <main className="container mx-auto mt-8 max-w-md border rounded-md bg-green-500">
-            <h1 className="text-3xl text-center font-mono text-black mb-4 mt-4 bg-green-500">Available Rooms</h1>
+            <h1 className="text-3xl text-center font-mono text-black mb-4 mt-4 bg-green-500">Available Rooms 🏘️</h1>
             <div
-                className="relative overflow-x-auto max-h-60 overflow-y-auto bg-gradient-to-b from-gray-800 to-gray-700 p-4 rounded-md">
+                className="relative overflow-x-auto max-h-40 overflow-y-auto bg-gradient-to-b from-gray-800 to-gray-700 p-3 rounded-md">
                 <table className="w-full text-sm text-white">
                     <thead className="text-xs uppercase bg-gray-700 dark:bg-gray-900 dark:text-gray-400">
                     </thead>

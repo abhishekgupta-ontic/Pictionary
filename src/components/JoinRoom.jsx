@@ -39,7 +39,7 @@ const JoinRoom = () => {
             <div
                 className="relative overflow-x-auto max-h-60 overflow-y-auto bg-gradient-to-b from-gray-800 to-gray-700 p-4 rounded-md">
                 <input
-                    className="border-2 border-gray-500 rounded-md p-2 m-2 w-72  placeholder:text-center"
+                    className="border-2 border-gray-500 rounded-md p-2 m-2 w-72  placeholder:text-center text-center"
                     type="text"
                     placeholder="Enter Room Name"
                     onChange={(e) => setRoomName1(e.target.value)}

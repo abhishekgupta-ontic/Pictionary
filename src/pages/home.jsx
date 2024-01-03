@@ -11,18 +11,20 @@ const Home = () => {
     return (
         <main>
             {isConnected ? (
-                <>
+                <div>
                     <h1 className="text-4xl text-center mt-8 font-mono">
                         👋 Welcome to Pictionary! - {playerName}
                     </h1>
                     <AvailableGames/>
                     <CreateRoom/>
                     <JoinRoom/>
-                </>
+                </div>
             ) : (
+                <div>
                 <h1 className="text-4xl text-center mt-8 font-mono">
                     🔗 Please connect to the server to play
                 </h1>
+                </div>
             )}
         </main>
     );
