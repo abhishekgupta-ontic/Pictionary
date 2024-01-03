@@ -22,12 +22,6 @@ const io = new Server(server, {
     }
 })
 
-// const rooms = new Set();
-// rooms.add("room1");
-// rooms.add("room2");
-// rooms.add("room3");
-
-
 io.on("connection", (client) => {
     console.log('Client connected...', client.id);
 
@@ -61,15 +55,7 @@ io.on("connection", (client) => {
             await redisClient.json_set(name, '.', roomJson);
             console.log(`Room ${name} created - redis`);
 
-            // if (rooms.has(name)) {
-            //     console.log(`Room ${name} already exists`);
-            //     res({code: 400, message: `Room ${name} already exists`});
-            //     return;
-            // }
-
-            // rooms.add(name);
             client.join(name);
-            // console.log(`Room ${name} created`);
             res({code: 200, message: `Room ${name} created`});
 
             io.emit("addToGameList", name);
@@ -98,17 +84,11 @@ io.on("connection", (client) => {
             console.log(await redisClient.json_get(name, '.'));
             console.log(`${username} Joined ${name} - redis`);
 
-            // if (!rooms.has(name)) {
-            //     console.log(`Room ${name} does not exist`);
-            //     res({code: 404, message: `Room ${name} does not exist`});
-            //     return;
-            // }
-
             client.join(name);
-            // console.log(`${username} Joined ${name}`);
             res({code: 200, message: `Joined Room ${name}`});
 
             io.to(name).emit("Join", `👋🏻 ${username} joined`);
+            client.emit("draw", await redisClient.json_get(name, '.canvasState'));
         } catch (e) {
             console.log(e);
             res({code: 500, message: `Internal Server Error`});
@@ -119,7 +99,9 @@ io.on("connection", (client) => {
     client.on("leaveRoom", async (name, username) => {
         try {
             const roomJson = await redisClient.json_get(name, '.');
-            roomJson.turnTaken -= 1;
+            if (roomJson.turnTaken !== 0) {
+                roomJson.turnTaken -= 1;
+            }
             const newUsers = roomJson.users.filter(user => user.username !== username || user.socketId !== client.id);
             roomJson.users = newUsers;
             await redisClient.json_set(name, '.', roomJson);
@@ -169,6 +151,7 @@ io.on("connection", (client) => {
             }
 
             client.broadcast.emit('draw', data, username);
+            await redisClient.json_set(name, '.canvasState', data);
         } catch (e) {
             console.log(e);
         }
