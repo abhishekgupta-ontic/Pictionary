@@ -6,7 +6,7 @@ const StartGame = () => {
     const { isStarted, setIsStarted } = useConnectionState();
     const { roomName } = useConnectionState();
     const { playerName } = useConnectionState();
-    const [hostName, setHostName] = useState([]);
+    const {hostName, setHostName} = useConnectionState();
     const [timer, setTimer] = useState(0);
     const [currWord, setCurrWord] = useState("");
     const [wordLength, setWordLength] = useState(0);

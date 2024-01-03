@@ -7,6 +7,7 @@ const CurrUsers = () => {
 
     const { roomName, setRoomName } = useConnectionState();
     const { playerName, setPlayerName } = useConnectionState();
+    const { hostName } = useConnectionState();
 
     const refreshPlayerList = () => {
         socket.emit('getPlayerList', roomName);
@@ -33,14 +34,14 @@ const CurrUsers = () => {
     }, [roomName]);
 
     return (
-        <div className="">
-            <div className="bg-yellow-200 flex items-center justify-between p-4 mb-4">
-                <h1 className="text-2xl font-semibold text-gray-900 dark:text-black">Current Users</h1>
+        <div>
+            <div className="bg-orange-500 flex items-center justify-between p-4 mb-4">
+                <h1 className="text-3xl font-mono text-white">Current Users</h1>
                 <button
                     onClick={refreshPlayerList}
-                    className="bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 focus:outline-none"
+                    className="text-white text-3xl rounded-md focus:outline-none"
                 >
-                    Refresh
+                    🔄
                 </button>
             </div>
             <ul className="relative overflow-x-auto max-h-85 overflow-y-auto bg-gradient-to-b from-gray-800 to-gray-700 p-4 h-60">
@@ -49,7 +50,7 @@ const CurrUsers = () => {
                         <div className="flex items-center space-x-4 rtl:space-x-reverse">
                             <div className="min-w-0 flex-1">
                                 <p className="truncate font-medium text-gray-900 dark:text-white whitespace-nowrap font-mono text-xl">
-                                    {index + 1}) {player.username}
+                                    {hostName.username === player.username ? '🧑‍🎨' : '🥷🏻'} {player.username}
                                 </p>
                             </div>
                             <div

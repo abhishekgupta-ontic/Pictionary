@@ -1,25 +1,25 @@
-import { socket } from "../socket.js";
-import React, { useEffect, useState } from 'react';
-import { useConnectionState } from "../ConnectionStateContext.jsx";
+import {socket} from "../socket.js";
+import React, {useEffect, useState} from 'react';
+import {useConnectionState} from "../ConnectionStateContext.jsx";
 import LeaveRoom from "./LeaveRoom.jsx";
 import CurrUsers from "./currUsers.jsx";
 
 const MessageBox = () => {
     const [messages, setMessages] = useState([]);
     const [message, setMessage] = useState("");
-    const { roomName, setRoomName } = useConnectionState();
-    const { playerName, setPlayerName } = useConnectionState();
+    const {roomName, setRoomName} = useConnectionState();
+    const {playerName, setPlayerName} = useConnectionState();
     const {isStarted, setIsStarted} = useConnectionState();
 
     useEffect(() => {
         socket.on("Join", (message) => {
-            setMessages((messages) => [...messages, { content: message, type: 'join' }]);
+            setMessages((messages) => [...messages, {content: message, type: 'join'}]);
         });
         socket.on("leave", (message) => {
-            setMessages((messages) => [...messages, { content: message, type: 'leave' }]);
+            setMessages((messages) => [...messages, {content: message, type: 'leave'}]);
         });
         socket.on("recv-msg", (message, username) => {
-            setMessages((messages) => [...messages, { content: `${username}: ${message}`, type: 'regular' }]);
+            setMessages((messages) => [...messages, {content: `${username}: ${message}`, type: 'regular'}]);
         });
     }, []);
 
@@ -35,9 +35,8 @@ const MessageBox = () => {
 
     return (
         <main className="container mx-auto max-w-md border rounded-md text-left bg-gradient-to-b from-gray-800 to-gray-700">
-            <div>
-                <CurrUsers/>
-            </div>
+            <CurrUsers/>
+
             <div className="container mx-auto max-w-md border text-left bg-yellow-200">
                 <h1 className="text-3xl text-center font-mono text-black pt-3 pb-3 bg-red-500">Message</h1>
                 <div
@@ -46,11 +45,11 @@ const MessageBox = () => {
                         <div
                             key={index}
                             className={`border-b dark:border-gray-800 ${
-                                msg.type === 'join' ? 'text-green-500' : (msg.type === 'leave' ? 'text-red-500' : 'text-black')
+                                msg.type === 'join' ? 'text-green-500' : (msg.type === 'leave' ? 'text-red-500' : 'text-white')
                             }`}
                         >
             <span className="block p-1 text-wrap font-medium font-mono text-xl">
-                🔥 {msg.content}
+                {msg.content}
             </span>
                         </div>
                     ))}

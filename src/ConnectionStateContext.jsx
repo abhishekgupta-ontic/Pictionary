@@ -9,9 +9,10 @@ export const ConnectionStateProvider = ({ children }) => {
     const [playerName, setPlayerName] = useState("");
     const [roomName, setRoomName] = useState("");
     const [isStarted, setIsStarted] = useState(false);
+    const [hostName, setHostName] = useState([]);
 
     return (
-        <ConnectionStateContext.Provider value={{ isConnected, setIsConnected, rooms, setRooms, isCreated, setIsCreated, playerName, setPlayerName, roomName, setRoomName, isStarted, setIsStarted}}>
+        <ConnectionStateContext.Provider value={{ isConnected, setIsConnected, rooms, setRooms, isCreated, setIsCreated, playerName, setPlayerName, roomName, setRoomName, isStarted, setIsStarted, hostName, setHostName}}>
             {children}
         </ConnectionStateContext.Provider>
     );
