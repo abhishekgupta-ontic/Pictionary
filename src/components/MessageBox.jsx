@@ -38,7 +38,7 @@ const MessageBox = () => {
             <CurrUsers/>
 
             <div className="container mx-auto max-w-md border text-left bg-yellow-200">
-                <h1 className="text-3xl text-center font-mono text-black pt-3 pb-3 bg-red-500">Message</h1>
+                <h1 className="text-3xl text-center font-mono text-white pt-3 pb-3 bg-orange-500">Message</h1>
                 <div
                     className="relative overflow-x-auto max-h-85 overflow-y-auto bg-gradient-to-b from-gray-800 to-gray-700 p-4 h-60">
                     {messages.map((msg, index) => (
@@ -56,9 +56,9 @@ const MessageBox = () => {
                 </div>
 
             </div>
-            <div className="container max-w-md border mb-0">
+            <div className="container max-w-md border">
                 <input
-                    className="border-2 border-gray-500 p-2 w-3/4"
+                    className="border-2 border-gray-500 py-2 px-3 w-3/4"
                     type="text"
                     placeholder="Message"
                     value={message}
@@ -66,7 +66,7 @@ const MessageBox = () => {
                 />
                 <button
                     onClick={sendMessage}
-                    className="w-1/4 bg-green-500 text-white font-bold py-2 px-4 hover:bg-green-400 focus:outline-none focus:ring focus:border-green-300"
+                    className="w-1/4 bg-green-500 text-white font-bold py-2 px-4 hover:bg-green-700 focus:outline-none focus:ring focus:border-green-300"
                 >
                     Send
                 </button>
