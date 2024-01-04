@@ -107,7 +107,7 @@ io.on("connection", (client) => {
             roomJson.users = newUsers;
             await redisClient.json_set(name, '.', roomJson);
 
-            if (roomJson.gameState.turn === client.id) {
+            if (roomJson.gameState.turn === client.id && roomJson.gameState.currentWord === "") {
                 const newTurn = { turn: newUsers[0]?.socketId, username: newUsers[0]?.username, currentWord: "" };
                 await redisClient.json_set(name, '.gameState', newTurn);
                 io.to(name).emit("getHostName", newTurn);
@@ -213,13 +213,14 @@ io.on("connection", (client) => {
                 io.to(name).emit("endGame");
                 io.to(name).emit("recv-msg", `Game ended`, "📢");
 
+                turnTaken += 1;
                 const roomJson = await redisClient.json_get(name, '.');
                 io.to(name).emit("getPlayerList", roomJson.users);
 
-                turnTaken += 1;
                 if (turnTaken === roomJson.users.length) {
                     io.to(name).emit("wholeGameEnd", roomJson.users);
                     await redisClient.del(name);
+                    io.emit("removeFromGameList", name);
                     console.log("game deleted at " + name);
                     return;
                 }
