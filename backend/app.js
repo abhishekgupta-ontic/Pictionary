@@ -39,7 +39,8 @@ io.on("connection", (client) => {
                 "gameState": {
                     "turn": client.id,
                     "username": username,
-                    "currentWord": ""
+                    "currentWord": "",
+                    "userWhoGuessed": []
                 },
                 "turnTaken": 0,
                 "createdAt": new Date().toISOString()
@@ -201,6 +202,8 @@ io.on("connection", (client) => {
             // console.log(await redisClient.json_get(name, '.gameState'));
 
             await redisClient.json_set(name, '.gameState.currentWord', word);
+            await redisClient.json_arrappend(name, '.gameState.userWhoGuessed', client.id);
+
             io.to(name).emit("startGame");
             io.to(name).emit("wordLength", word.length);
             io.to(name).emit("recv-msg", `Game started`, "🚀");
@@ -231,6 +234,9 @@ io.on("connection", (client) => {
                 const newTurn = { turn: nextTurn, username: nextUsername, currentWord: "" };
                 await redisClient.json_set(name, '.gameState', newTurn);
                 io.to(name).emit("getHostName", newTurn);
+
+                await redisClient.json_set(name, '.gameState.userWhoGuessed', []);
+
                 console.log("Jay Sabva");
                 console.log("game ended at " + name);
             }, 10000);
@@ -241,10 +247,15 @@ io.on("connection", (client) => {
     })
 
 //     isGuessRight
-    client.on("isGuessRight", async (name, username, word) => {
+    client.on("isGuessRight", async (name, username, word, timer) => {
         try {
             const currWord = await redisClient.json_get(name, '.gameState.currentWord');
-            if (currWord === word) {
+            if (currWord.toLowerCase() === word.toLowerCase()) {
+                const userWhoGuessed = await redisClient.json_get(name, '.gameState.userWhoGuessed');
+                if (userWhoGuessed.includes(client.id)) {
+                    console.log("already guessed");
+                    return;
+                }
                 const joy = ["🥳", "🎊", "🔥", "🎉", "💥", "🎇", "🎆", "🎯"];
                 const randomIndex = Math.floor(Math.random() * joy.length);
                 const randomJoy = joy[randomIndex];
@@ -252,8 +263,9 @@ io.on("connection", (client) => {
                 io.to(name).emit("recv-msg", `${randomJoy} ${username} guessed the word correctly`, "📢");
                 const roomJson = await redisClient.json_get(name, '.');
                 const user = roomJson.users.find(user => user.username === username);
-                user.score = parseInt(user.score) + 1;
+                user.score = parseInt(user.score) + (100 - (10 - timer));
                 await redisClient.json_set(name, '.users', roomJson.users);
+                await redisClient.json_arrappend(name, '.gameState.userWhoGuessed', client.id);
                 console.log("right");
             }
             else
