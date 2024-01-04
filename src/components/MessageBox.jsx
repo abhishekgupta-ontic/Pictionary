@@ -10,6 +10,7 @@ const MessageBox = () => {
     const {roomName, setRoomName} = useConnectionState();
     const {playerName, setPlayerName} = useConnectionState();
     const {isStarted, setIsStarted} = useConnectionState();
+    const {timer} = useConnectionState();
 
     useEffect(() => {
         socket.on("Join", (message) => {
@@ -25,7 +26,7 @@ const MessageBox = () => {
 
     function sendMessage() {
         if (isStarted) {
-            socket.emit("isGuessRight", roomName, playerName, message);
+            socket.emit("isGuessRight", roomName, playerName, message, timer);
             setMessage("");
             return;
         }

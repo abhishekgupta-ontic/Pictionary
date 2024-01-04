@@ -6,6 +6,8 @@ import { useNavigate } from 'react-router-dom';
 const LeaveRoom = () => {
     const { playerName } = useConnectionState();
     const { roomName, setRoomName } = useConnectionState();
+    const { isStarted, setIsStarted } = useConnectionState();
+    const { timer, setTimer } = useConnectionState();
 
     const urlParams = new URLSearchParams(window.location.search);
     const room = urlParams.get('room');
@@ -15,6 +17,8 @@ const LeaveRoom = () => {
     function handleClick() {
         socket.emit("leaveRoom", room, playerName);
         setRoomName("");
+        setIsStarted(false);
+        setTimer(0);
         navigate("/");
     }
     return (

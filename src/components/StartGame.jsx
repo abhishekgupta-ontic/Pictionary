@@ -7,7 +7,7 @@ const StartGame = () => {
     const { roomName } = useConnectionState();
     const { playerName } = useConnectionState();
     const {hostName, setHostName} = useConnectionState();
-    const [timer, setTimer] = useState(0);
+    const { timer, setTimer } = useConnectionState();
     const [currWord, setCurrWord] = useState("");
     const [wordLength, setWordLength] = useState(0);
 
@@ -63,7 +63,12 @@ const StartGame = () => {
                     <button
                         className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
                         onClick={() => {
-                            const word = prompt("Enter a word");
+                            let word = prompt("Enter a word");
+                            word = word.replace(/[^a-zA-Z]/g, "");
+                            if (word === "") {
+                                alert("Please enter a valid word to start the game");
+                                return;
+                            }
                             setCurrWord(word);
                             socket.emit("startGame", roomName, word);
                         }}
