@@ -13,6 +13,9 @@ const CurrUsers = () => {
         socket.emit('getPlayerList', roomName);
     };
 
+    const kickPlayer = (player) => {
+        socket.emit('kickVote', roomName, player, playerName);
+    }
     useEffect(() => {
         // Function to handle updates when the player list is received
         const handlePlayerList = (playerList) => {
@@ -53,6 +56,14 @@ const CurrUsers = () => {
                                     {hostName.username === player.username ? '🧑‍🎨' : '🥷🏻'} {player.username}
                                 </p>
                             </div>
+                            {player.socketId !== socket.id && (
+                                <button
+                                    onClick={() => kickPlayer(player)}
+                                    className="inline-flex items-center text-base font-semibold text-red-500 hover:text-red-700 cursor-pointer"
+                                >
+                                    🚫 Kick
+                                </button>
+                            )}
                             <div
                                 className="inline-flex items-center text-base font-semibold text-gray-900 dark:text-white">
                                 {player.score}
