@@ -1,7 +1,7 @@
 import './App.css'
 import NavBar from "./components/NavBar.jsx";
 import {Routes, Route} from 'react-router-dom'
-import Home from './pages/Home.jsx'
+import Home from './pages/home.jsx'
 import {ConnectionStateProvider} from "./ConnectionStateContext.jsx";
 import Play from "./pages/play.jsx";
 import Leaderboard from "./pages/leaderboard.jsx";
