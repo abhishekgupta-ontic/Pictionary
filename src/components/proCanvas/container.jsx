@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { socket } from "../../socket.js";
-import { useConnectionState } from "../../ConnectionStateContext.jsx";
+import React, {useState, useEffect, useRef} from 'react';
+import {socket} from "../../socket.js";
+import {useConnectionState} from "../../ConnectionStateContext.jsx";
 import LeaveRoom from "../LeaveRoom.jsx";
 import StartGame from "../StartGame.jsx";
 
@@ -9,8 +9,8 @@ const DrawingBoard = () => {
     const [size, setSize] = useState(2);
     const [isDrawing, setIsDrawing] = useState(false);
     const canvasRef = useRef(null);
-    const { roomName } = useConnectionState();
-    const { playerName } = useConnectionState();
+    const {roomName} = useConnectionState();
+    const {playerName} = useConnectionState();
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -54,7 +54,7 @@ const DrawingBoard = () => {
 
         const canvas = canvasRef.current;
         const ctx = canvas.getContext('2d');
-        const { offsetX, offsetY } = e.nativeEvent;
+        const {offsetX, offsetY} = e.nativeEvent;
 
         ctx.beginPath();
         ctx.moveTo(lastMousePos.x, lastMousePos.y);
@@ -62,26 +62,22 @@ const DrawingBoard = () => {
         ctx.closePath();
         ctx.stroke();
 
-        setLastMousePos({ x: offsetX, y: offsetY });
+        setLastMousePos({x: offsetX, y: offsetY});
 
-        if (timeoutRef.current !== undefined) clearTimeout(timeoutRef.current);
-        timeoutRef.current = setTimeout(() => {
-            const base64ImageData = canvas.toDataURL("image/png");
-            socket.emit("draw", base64ImageData, playerName, roomName);
-        }, 50);
+        const base64ImageData = canvas.toDataURL("image/png");
+        socket.emit("draw", base64ImageData, playerName, roomName);
     };
 
     const handleMouseDown = (e) => {
         setIsDrawing(true);
-        setLastMousePos({ x: e.nativeEvent.offsetX, y: e.nativeEvent.offsetY });
+        setLastMousePos({x: e.nativeEvent.offsetX, y: e.nativeEvent.offsetY});
     };
 
     const handleMouseUp = () => {
         setIsDrawing(false);
     };
 
-    const [lastMousePos, setLastMousePos] = useState({ x: 0, y: 0 });
-    const timeoutRef = useRef(null);
+    const [lastMousePos, setLastMousePos] = useState({x: 0, y: 0});
 
     const changeColor = (e) => {
         setColor(e.target.value);
@@ -92,11 +88,11 @@ const DrawingBoard = () => {
     };
 
     const predefinedColors = [
-        { name: 'Black', value: '#000000' },
-        { name: 'Red', value: '#ff0000' },
-        { name: 'Green', value: '#00ff00' },
-        { name: 'Blue', value: '#0000ff' },
-        { name: 'Yellow', value: '#ffff00' },
+        {name: 'Black', value: '#000000'},
+        {name: 'Red', value: '#ff0000'},
+        {name: 'Green', value: '#00ff00'},
+        {name: 'Blue', value: '#0000ff'},
+        {name: 'Yellow', value: '#ffff00'},
     ];
 
     return (
@@ -105,7 +101,7 @@ const DrawingBoard = () => {
                 <canvas
                     width="1140"
                     height="600"
-                    className="border-4 border-slate-600 border-double"
+                    className="border-4 border-slate-600 border-b-double"
                     ref={canvasRef}
                     onMouseDown={handleMouseDown}
                     onMouseUp={handleMouseUp}
@@ -152,7 +148,6 @@ const DrawingBoard = () => {
                 <StartGame/>
             </div>
         </div>
-
     );
 };
 
