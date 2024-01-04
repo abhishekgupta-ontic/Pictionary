@@ -26,6 +26,10 @@ const AvailableGames = () => {
             setRooms((rooms) => [...rooms, room]);
             setRoomSet((roomSet) => new Set([...roomSet, room]));
         });
+        socket.on("removeFromGameList", (room) => {
+            setRooms((rooms) => rooms.filter((r) => r !== room));
+            setRoomSet((roomSet) => new Set([...roomSet].filter((r) => r !== room)));
+        });
     }, [isConnected, isCreated]);
 
     return (
