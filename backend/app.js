@@ -32,7 +32,8 @@ io.on("connection", (client) => {
                 "users": [{
                     "socketId": client.id,
                     "username": username,
-                    "score": "0"
+                    "score": "0",
+                    "kickVote": []
                 }],
                 "canvasState": {},
                 "chat": [{}],
@@ -79,7 +80,8 @@ io.on("connection", (client) => {
             await redisClient.json_arrappend(name, '.users', {
                 "socketId": client.id,
                 "username": username,
-                "score": "0"
+                "score": "0",
+                "kickVote": []
             });
 
             console.log(await redisClient.json_get(name, '.'));
@@ -211,7 +213,7 @@ io.on("connection", (client) => {
 
             setTimeout(async () => {
                 io.to(name).emit("endGame");
-                io.to(name).emit("recv-msg", `Game ended`, "📢");
+                io.to(name).emit("recv-msg", `Game ended - The Word was ${word}`, "📢");
 
                 turnTaken += 1;
                 const roomJson = await redisClient.json_get(name, '.');
@@ -278,6 +280,34 @@ io.on("connection", (client) => {
         }
     })
 
+//     kickVote
+    client.on("kickVote", async (name, player, username) => {
+        try {
+            let roomJson = await redisClient.json_get(name, '.');
+            const user = roomJson.users.find(user =>  (user.socketId === player.socketId));
+            console.log(user);
+            if (user.kickVote.includes(client.id)) {
+                console.log("already voted");
+                return;
+            }
+            user.kickVote.push(client.id);
+            if (user.kickVote.length === Math.floor((roomJson.users.length / 3) + 1)) {
+                io.to(player.socketId).emit("wholeGameEnd", roomJson.users);
+                io.to(name).emit("recv-msg", `${username} voted to kick ${player.username} (${user.kickVote.length} / ${Math.floor((roomJson.users.length / 3) + 1)})`, "📢");
+                io.to(name).emit("leave", `🏌️ ${player.username} has been Kicked Out`);
+                roomJson.users = roomJson.users.filter(user => user.socketId !== player.socketId);
+                io.to(name).emit("getPlayerList", roomJson.users);
+                player.socketId.leave(name);
+                console.log("Kicked " + player.username);
+            }
+            io.to(name).emit("recv-msg", `${username} voted to kick ${player.username} (${user.kickVote.length} / ${Math.floor((roomJson.users.length / 3) + 1)})`, "📢")
+            await redisClient.json_set(name, '.users', roomJson.users);
+            console.log("kick vote");
+        } catch (e) {
+            console.log(e);
+
+        }
+    })
 })
 
 io.on("disconnect", (client) => {
