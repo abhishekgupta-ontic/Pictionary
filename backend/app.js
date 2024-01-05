@@ -114,7 +114,12 @@ io.on("connection", (client) => {
             await redisClient.json_set(name, '.', roomJson);
 
             if (roomJson.gameState.turn === client.id && roomJson.gameState.currentWord === "") {
-                const newTurn = {turn: newUsers[Math.min(idxOfUser, newUsers.length - 1)]?.socketId, username: newUsers[Math.min(idxOfUser, newUsers.length - 1)]?.username, currentWord: "", userWhoGuessed: roomJson.gameState.userWhoGuessed};
+                const newTurn = {
+                    turn: newUsers[Math.min(idxOfUser, newUsers.length - 1)]?.socketId,
+                    username: newUsers[Math.min(idxOfUser, newUsers.length - 1)]?.username,
+                    currentWord: "",
+                    userWhoGuessed: roomJson.gameState.userWhoGuessed
+                };
                 await redisClient.json_set(name, '.gameState', newTurn);
                 io.to(name).emit("getHostName", newTurn);
             }
@@ -213,6 +218,8 @@ io.on("connection", (client) => {
             await redisClient.json_set(name, '.gameState.currentWord', word);
             await redisClient.json_arrappend(name, '.gameState.userWhoGuessed', client.id);
 
+            io.to(name).emit('clearCanvas');
+            await redisClient.json_set(name, '.canvasState', {});
             io.to(name).emit("startGame");
             io.to(name).emit("wordLength", word.length);
             io.to(name).emit("recv-msg", `Game started`, "🚀");
@@ -222,6 +229,9 @@ io.on("connection", (client) => {
                 io.to(name).emit("endGame");
                 io.to(name).emit("recv-msg", `Game ended - The Word was ${word}`, "📢");
 
+                // clear canvas
+                io.to(name).emit('clearCanvas');
+                await redisClient.json_set(name, '.canvasState', {});
                 const roomJson = await redisClient.json_get(name, '.');
                 io.to(name).emit("getPlayerList", roomJson.users);
 
@@ -306,7 +316,12 @@ io.on("connection", (client) => {
                 await redisClient.json_set(name, '.', roomJson);
 
                 if (roomJson.gameState.turn === player.socketId && roomJson.gameState.currentWord === "") {
-                    const newTurn = {turn: newUsers[Math.min(idxOfUser, newUsers.length - 1)]?.socketId, username: newUsers[Math.min(idxOfUser, newUsers.length - 1)]?.username, currentWord: "", userWhoGuessed: roomJson.gameState.userWhoGuessed};
+                    const newTurn = {
+                        turn: newUsers[Math.min(idxOfUser, newUsers.length - 1)]?.socketId,
+                        username: newUsers[Math.min(idxOfUser, newUsers.length - 1)]?.username,
+                        currentWord: "",
+                        userWhoGuessed: roomJson.gameState.userWhoGuessed
+                    };
                     await redisClient.json_set(name, '.gameState', newTurn);
                     io.to(name).emit("getHostName", newTurn);
                 }
