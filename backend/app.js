@@ -26,7 +26,7 @@ io.on("connection", (client) => {
     console.log('Client connected...', client.id);
 
 //     createGame
-    client.on("createGame", async (name, username , res) => {
+    client.on("createGame", async (name, username, res) => {
         try {
             const roomJson = {
                 "users": [{
@@ -43,7 +43,7 @@ io.on("connection", (client) => {
                     "currentWord": "",
                     "userWhoGuessed": []
                 },
-                "turnTaken": 0,
+                "turnRem": [client.id],
                 "createdAt": new Date().toISOString()
             };
 
@@ -84,6 +84,7 @@ io.on("connection", (client) => {
                 "kickVote": []
             });
 
+            await redisClient.json_arrappend(name, '.turnRem', client.id);
             console.log(await redisClient.json_get(name, '.'));
             console.log(`${username} Joined ${name} - redis`);
 
@@ -101,16 +102,18 @@ io.on("connection", (client) => {
 //     leaveRoom
     client.on("leaveRoom", async (name, username) => {
         try {
-            const roomJson = await redisClient.json_get(name, '.');
-            if (roomJson.turnTaken !== 0) {
-                roomJson.turnTaken -= 1;
+            let roomJson = await redisClient.json_get(name, '.');
+            console.log(roomJson);
+            if (roomJson.turnRem.includes(client.id)) {
+                console.log("turn taken");
+                roomJson.turnRem = roomJson.turnRem.filter(id => id !== client.id);
             }
             const newUsers = roomJson.users.filter(user => user.username !== username || user.socketId !== client.id);
             roomJson.users = newUsers;
             await redisClient.json_set(name, '.', roomJson);
 
             if (roomJson.gameState.turn === client.id && roomJson.gameState.currentWord === "") {
-                const newTurn = { turn: newUsers[0]?.socketId, username: newUsers[0]?.username, currentWord: "" };
+                const newTurn = {turn: newUsers[0]?.socketId, username: newUsers[0]?.username, currentWord: ""};
                 await redisClient.json_set(name, '.gameState', newTurn);
                 io.to(name).emit("getHostName", newTurn);
             }
@@ -199,7 +202,10 @@ io.on("connection", (client) => {
 //     startGame
     client.on("startGame", async (name, word) => {
         try {
-            let turnTaken = await redisClient.json_get(name, '.turnTaken');
+            let turnTaken = await redisClient.json_get(name, '.turnRem');
+            turnTaken = turnTaken.filter(id => id !== client.id);
+            await redisClient.json_set(name, '.turnRem', turnTaken);
+            console.log(await redisClient.json_get(name, '.turnRem'));
             // await redisClient.json_set(name, '.gameState.turn', client.id);
             // console.log(await redisClient.json_get(name, '.gameState'));
 
@@ -215,18 +221,18 @@ io.on("connection", (client) => {
                 io.to(name).emit("endGame");
                 io.to(name).emit("recv-msg", `Game ended - The Word was ${word}`, "📢");
 
-                turnTaken += 1;
                 const roomJson = await redisClient.json_get(name, '.');
                 io.to(name).emit("getPlayerList", roomJson.users);
 
-                if (turnTaken === roomJson.users.length) {
+                console.log(turnTaken);
+                if (turnTaken.length === 0) {
                     io.to(name).emit("wholeGameEnd", roomJson.users);
                     await redisClient.del(name);
                     io.emit("removeFromGameList", name);
                     console.log("game deleted at " + name);
                     return;
                 }
-                await redisClient.json_set(name, '.turnTaken', turnTaken);
+                console.log("Jay Sabva");
                 // change turn to next player
                 const users = roomJson.users;
                 const currTurn = await redisClient.json_get(name, '.gameState.turn');
@@ -234,7 +240,7 @@ io.on("connection", (client) => {
                 const nextIdx = (currIdx + 1) % users.length;
                 const nextTurn = users[nextIdx].socketId;
                 const nextUsername = users[nextIdx].username;
-                const newTurn = { turn: nextTurn, username: nextUsername, currentWord: "" };
+                const newTurn = {turn: nextTurn, username: nextUsername, currentWord: ""};
                 await redisClient.json_set(name, '.gameState', newTurn);
                 io.to(name).emit("getHostName", newTurn);
 
@@ -243,7 +249,6 @@ io.on("connection", (client) => {
                 console.log("Jay Sabva");
                 console.log("game ended at " + name);
             }, 10000);
-
         } catch (e) {
             console.log(e);
         }
@@ -270,9 +275,7 @@ io.on("connection", (client) => {
                 await redisClient.json_set(name, '.users', roomJson.users);
                 await redisClient.json_arrappend(name, '.gameState.userWhoGuessed', client.id);
                 console.log("right");
-            }
-            else
-            {
+            } else {
                 io.to(name).emit("recv-msg", word, username);
             }
         } catch (e) {
@@ -284,7 +287,7 @@ io.on("connection", (client) => {
     client.on("kickVote", async (name, player, username) => {
         try {
             let roomJson = await redisClient.json_get(name, '.');
-            const user = roomJson.users.find(user =>  (user.socketId === player.socketId));
+            const user = roomJson.users.find(user => (user.socketId === player.socketId));
             console.log(user);
             if (user.kickVote.includes(client.id)) {
                 console.log("already voted");
@@ -297,7 +300,7 @@ io.on("connection", (client) => {
                 io.to(name).emit("leave", `🏌️ ${player.username} has been Kicked Out`);
                 roomJson.users = roomJson.users.filter(user => user.socketId !== player.socketId);
                 io.to(name).emit("getPlayerList", roomJson.users);
-                player.socketId.leave(name);
+                io.sockets.sockets.get(player.socketId).leave(name);
                 console.log("Kicked " + player.username);
             }
             io.to(name).emit("recv-msg", `${username} voted to kick ${player.username} (${user.kickVote.length} / ${Math.floor((roomJson.users.length / 3) + 1)})`, "📢")
