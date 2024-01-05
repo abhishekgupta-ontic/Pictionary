@@ -7,6 +7,11 @@ import {useConnectionState} from "../ConnectionStateContext.jsx";
 
 const Home = () => {
     const {isConnected, playerName} = useConnectionState();
+    const {setIsStarted} = useConnectionState();
+    const {setTimer} = useConnectionState();
+
+    setIsStarted(false);
+    setTimer(0);
 
     return (
         <main>
