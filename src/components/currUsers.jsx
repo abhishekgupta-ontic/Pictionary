@@ -53,7 +53,7 @@ const CurrUsers = () => {
                         <div className="flex items-center space-x-4 rtl:space-x-reverse">
                             <div className="min-w-0 flex-1">
                                 <p className="truncate font-medium text-gray-900 dark:text-white whitespace-nowrap font-mono text-xl">
-                                    {hostName.username === player.username ? '🧑‍🎨' : '🥷🏻'} {player.username}
+                                    {hostName.turn === player.socketId ? '🧑‍🎨' : '🥷🏻'} {player.username} {player.socketId === socket.id ? '(You)' : ''}
                                 </p>
                             </div>
                             {player.socketId !== socket.id && (
