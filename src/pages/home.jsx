@@ -1,5 +1,5 @@
 import {socket} from "../socket.js";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import AvailableGames from "../components/AvailableGames.jsx";
 import CreateRoom from "../components/CreateRoom.jsx";
 import JoinRoom from "../components/JoinRoom.jsx";
@@ -10,8 +10,11 @@ const Home = () => {
     const {setIsStarted} = useConnectionState();
     const {setTimer} = useConnectionState();
 
-    setIsStarted(false);
-    setTimer(0);
+
+    useEffect(() => {
+        setIsStarted(false);
+        setTimer(0);
+    })
 
     return (
         <main>
