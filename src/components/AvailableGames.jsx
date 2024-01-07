@@ -26,9 +26,9 @@ const AvailableGames = () => {
             setRooms((rooms) => [...rooms, room]);
             setRoomSet((roomSet) => new Set([...roomSet, room]));
         });
-        socket.on("removeFromGameList", (room) => {
-            setRooms((rooms) => rooms.filter((r) => r !== room));
-            setRoomSet((roomSet) => new Set([...roomSet].filter((r) => r !== room)));
+        socket.on("removeFromGameList", (roomName) => {
+            setRooms((prevRooms) => prevRooms.filter((r) => r.name !== roomName));
+            setRoomSet((prevRoomSet) => new Set([...prevRoomSet].filter((r) => r.name !== roomName)));
         });
     }, [isConnected, isCreated]);
 
@@ -59,15 +59,18 @@ const AvailableGames = () => {
                     {/*))}*/}
 
                     {Array.from(roomSet).map((room) => (
-                        <React.Fragment key={room}>
+                        <React.Fragment key={room.name}>
                             <tr
                                 className="bg-gray-600 border-b border-gray-700 dark:bg-gray-700 dark:border-gray-800"
                             >
                                 <td className="px-6 py-4 font-medium whitespace-nowrap font-mono text-xl">
-                                    🔥 {room}
+                                    🔥 {room.name}
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap font-mono text-lg">
+                                    {room.count} 👤
                                 </td>
                                 <td className="px-6 py-4 text-right">
-                                    <RoomJoinbtn room={room}/>
+                                    <RoomJoinbtn room={room.name}/>
                                 </td>
                             </tr>
                         </React.Fragment>
