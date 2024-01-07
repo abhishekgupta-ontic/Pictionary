@@ -43,6 +43,7 @@ io.on("connection", (client) => {
                     "currentWord": "",
                     "userWhoGuessed": []
                 },
+                "count": 1,
                 "turnRem": [client.id],
                 "createdAt": new Date().toISOString()
             };
@@ -60,7 +61,7 @@ io.on("connection", (client) => {
             client.join(name);
             res({code: 200, message: `Room ${name} created`});
 
-            io.emit("addToGameList", name);
+            io.emit("addToGameList", {name: name, count: 1});
             console.log(`Room ${name} added to the game list.`);
         } catch (e) {
             console.error("Error creating room:", e);
@@ -94,6 +95,7 @@ io.on("connection", (client) => {
 
             io.to(name).emit("Join", `👋🏻 ${username} joined`);
             client.emit("draw", await redisClient.json_get(name, '.canvasState'));
+            await redisClient.json_numincrby(name, '.count', 1);
         } catch (e) {
             console.error("Error joining room:", e);
             res({code: 500, message: `Internal Server Error`});
@@ -131,6 +133,12 @@ io.on("connection", (client) => {
             console.log(`User ${username} left ${name}`);
             io.to(name).emit("leave", `🏃 ${username} left`);
             io.to(name).emit("getPlayerList", roomJson.users);
+            await redisClient.json_numincrby(name, '.count', -1);
+            if (await redisClient.json_get(name, '.count') === 0) {
+                await redisClient.del(name);
+                io.emit("removeFromGameList", name);
+                console.log("game deleted at " + name);
+            }
         } catch (e) {
             console.error("Error leaving room:", e);
         }
@@ -140,7 +148,13 @@ io.on("connection", (client) => {
 //     getRooms
     client.on("getRooms", async (res) => {
         try {
-            const rooms = await redisClient.keys('*');
+            let roomKeys = await redisClient.keys('*');
+            const roomPromises = roomKeys.map(async (room) => {
+                const count = await redisClient.json_get(room, '.count');
+                return { name: room, count: count };
+            });
+
+            const rooms = await Promise.all(roomPromises);
             res(rooms);
         } catch (e) {
             console.log(e);
