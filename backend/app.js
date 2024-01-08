@@ -1,7 +1,8 @@
 const http = require('http')
 const express = require('express')
 const app = express()
-const path = require('path')
+const path = require('path');
+const moment = require('moment');
 const {Server} = require("socket.io")
 
 const redis = require('ioredis-rejson');
@@ -389,6 +390,24 @@ io.on("disconnect", (client) => {
     console.log('Client disconnected...', client.id);
 });
 
+setInterval(async () => {
+    try {
+        console.log("checking for old games");
+        let roomKeys = await redisClient.keys('*');
+        const roomPromises = roomKeys.map(async (room) => {
+            const createdAt = await redisClient.json_get(room, '.createdAt');
+            const diff = moment().diff(createdAt, 'minutes');
+            if (diff >= 5) {
+                await redisClient.del(room);
+                io.emit("removeFromGameList", room);
+                console.log("game deleted at " + room);
+            }
+        });
+        await Promise.all(roomPromises);
+    } catch (e) {
+        console.log(e);
+    }
+}, 300000);
 server.listen(3000, () => {
     console.log('listening on *:3000');
 });
