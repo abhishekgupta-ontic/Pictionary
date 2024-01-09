@@ -80,6 +80,15 @@ io.on("connection", (client) => {
                 return;
             }
 
+            const users = await redisClient.json_get(name, '.users');
+            const user = users.find(user => user.username === username);
+
+            if (user) {
+                console.log(`${username} Joined ${name} - redis`);
+                res({code: 200, message: `Joined Room ${name}`});
+                client.emit("draw", await redisClient.json_get(name, '.canvasState'));
+                return;
+            }
             await redisClient.json_arrappend(name, '.users', {
                 "socketId": client.id,
                 "username": username,
