@@ -161,7 +161,7 @@ io.on("connection", (client) => {
             let roomKeys = await redisClient.keys('*');
             const roomPromises = roomKeys.map(async (room) => {
                 const count = await redisClient.json_get(room, '.count');
-                return { name: room, count: count };
+                return {name: room, count: count};
             });
 
             const rooms = await Promise.all(roomPromises);
@@ -382,6 +382,7 @@ io.on("connection", (client) => {
                 roomJson.users = roomJson.users.filter(user => user.socketId !== player.socketId);
                 io.to(name).emit("getPlayerList", roomJson.users);
                 await redisClient.json_set(name, '.users', roomJson.users);
+                await redisClient.json_numincrby(name, '.count', -1);
                 console.log("Kicked " + player.username);
                 return;
             }
