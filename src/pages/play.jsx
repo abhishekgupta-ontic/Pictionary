@@ -10,6 +10,7 @@ import {useNavigate} from "react-router-dom";
 const Play = () => {
     const {setLeaderBoard} = useConnectionState();
     const {roomName} = useConnectionState();
+    const {isConnected} = useConnectionState();
 
     const navigate = useNavigate();
     useEffect(() => {
@@ -24,6 +25,7 @@ const Play = () => {
     },[]);
     return (
         <main className="container mx-auto flex">
+            {!isConnected && navigate("/", {replace: true})}
             {/*<PencilTool/>*/}
             <Container />
             <MessageBox/>

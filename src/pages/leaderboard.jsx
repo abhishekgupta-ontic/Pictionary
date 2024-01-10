@@ -5,6 +5,7 @@ import {useNavigate} from "react-router-dom";
 import {socket} from "../socket";
 const Leaderboard = () => {
     const {leaderBoard, setLeaderBoard} = useConnectionState();
+    const {isConnected} = useConnectionState();
     const navigate = useNavigate();
     // Sort the leaderboard based on the score in descending order
     const sortedLeaderboard = [...leaderBoard].sort((a, b) => b.score - a.score);
@@ -60,6 +61,7 @@ const Leaderboard = () => {
 
     return (
         <>
+            {!isConnected && navigate("/", {replace: true})}
             <div className="leaderboard-container mx-auto mt-8 p-6 bg-white rounded-md shadow-md max-w-md">
                 <h3 className="text-2xl font-bold mb-4 text-center">🏆 Leaderboard</h3>
                 <ol className="space-y-2">
