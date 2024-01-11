@@ -354,7 +354,7 @@ io.on("connection", (client) => {
                 return;
             }
             user.kickVote.push(client.id);
-            if (user.kickVote.length === Math.floor((roomJson.users.length / 3) + 1)) {
+            if (user.kickVote.length >= Math.floor((roomJson.users.length / 3) + 1)) {
                 if (roomJson.turnRem.includes(player.socketId)) {
                     console.log("turn taken");
                     roomJson.turnRem = roomJson.turnRem.filter(id => id !== player.socketId);
@@ -376,7 +376,7 @@ io.on("connection", (client) => {
                 }
 
                 io.to(player.socketId).emit("wholeGameEnd", roomJson.users);
-                io.to(name).emit("recv-msg", `${username} voted to kick ${player.username} (${user.kickVote.length} / ${Math.floor((roomJson.users.length / 3) + 1)})`, "📢");
+                io.to(name).emit("recv-msg", `${username} voted to kick ${player.username} (${user.kickVote.length} / ${Math.floor((roomJson.users.length / 3) + 2)})`, "📢");
                 io.sockets.sockets.get(player.socketId).leave(name);
                 io.to(name).emit("leave", `🏌️ ${player.username} has been Kicked Out`);
                 roomJson.users = roomJson.users.filter(user => user.socketId !== player.socketId);
