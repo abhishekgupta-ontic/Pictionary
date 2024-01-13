@@ -2,7 +2,8 @@ import {useState} from "react";
 import {socket} from "../socket.js";
 import {useConnectionState} from "../ConnectionStateContext.jsx";
 import {useNavigate} from 'react-router-dom';
-
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 const CreateRoom = () => {
     const {roomName, setRoomName} = useConnectionState();
     const {isCreated, setIsCreated} = useConnectionState();
@@ -12,13 +13,33 @@ const CreateRoom = () => {
 
     function handleCreate() {
         if (roomName === "") {
-            alert("Please enter a room name");
+            toast.error("Room name cannot be empty", {
+                position: "top-center",
+                autoClose: 1000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: false,
+                draggable: true,
+                progress: undefined,
+                theme: "light"
+            });
             return;
         }
         socket.emit("createGame", roomName, playerName, (response) => {
             setIsCreated(!isCreated);
             if (response.code == 400)
-                alert(response.message);
+            {
+                toast.error(`Room "${roomName}" already exists.`, {
+                    position: "top-center",
+                    autoClose: 1000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: false,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "light",
+                });
+            }
             else
                 navigate(`/play/?room=${roomName}`);
         })
@@ -43,6 +64,18 @@ const CreateRoom = () => {
                     Create
                 </button>
             </div>
+            <ToastContainer
+                position="top-center"
+                autoClose={3000}
+                hideProgressBar={false}
+                newestOnTop={false}
+                closeOnClick
+                rtl={false}
+                pauseOnFocusLoss
+                draggable
+                pauseOnHover={false}
+                theme="dark"
+            />
         </main>
 
     )
