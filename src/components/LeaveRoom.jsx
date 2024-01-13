@@ -2,6 +2,8 @@ import { socket} from "../socket.js";
 import { useConnectionState } from "../ConnectionStateContext.jsx";
 import { useParams } from "react-router-dom";
 import { useNavigate } from 'react-router-dom';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const LeaveRoom = () => {
     const { playerName } = useConnectionState();
@@ -19,6 +21,16 @@ const LeaveRoom = () => {
         setRoomName("");
         setIsStarted(false);
         setTimer(0);
+        toast.success(`Left Room "${room}"`, {
+            position: "top-center",
+            autoClose: 1000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: false,
+            draggable: true,
+            progress: undefined,
+            theme: "light",
+        });
         navigate("/");
     }
     return (
@@ -29,6 +41,18 @@ const LeaveRoom = () => {
                 >
                     Leave Room
                 </button>
+            <ToastContainer
+                position="top-center"
+                autoClose={3000}
+                hideProgressBar={false}
+                newestOnTop={false}
+                closeOnClick
+                rtl={false}
+                pauseOnFocusLoss
+                draggable
+                pauseOnHover={false}
+                theme="dark"
+            />
         </main>
     )
 }
