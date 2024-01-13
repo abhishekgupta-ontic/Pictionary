@@ -1,13 +1,24 @@
 import {Link} from "react-router-dom";
 import {socket} from "../socket.js";
 import {useConnectionState} from "../ConnectionStateContext.jsx";
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const NavBar = () => {
     const {isConnected, setIsConnected, playerName, setPlayerName} = useConnectionState();
 
     function handleConnect() {
         if (playerName === "") {
-            alert("Please enter a player name");
+            toast.error("Please Enter Player name", {
+                position: "top-center",
+                autoClose: 1000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: false,
+                draggable: true,
+                progress: undefined,
+                theme: "light"
+            });
             return;
         }
         if (!isConnected) {
@@ -58,6 +69,16 @@ const NavBar = () => {
                     </div>
                 </div>
             </nav>
+            <ToastContainer
+                position="top-center"
+                autoClose={1000}
+                hideProgressBar={false}
+                closeOnClick
+                pauseOnHover={false}
+                draggable
+                progress={undefined}
+                theme="light"
+            />
         </main>
     );
 };
