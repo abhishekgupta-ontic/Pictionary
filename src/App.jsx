@@ -5,6 +5,7 @@ import Home from './pages/home.jsx'
 import {ConnectionStateProvider} from "./ConnectionStateContext.jsx";
 import Play from "./pages/play.jsx";
 import Leaderboard from "./pages/leaderboard.jsx";
+import { SpeedInsights } from '@vercel/speed-insights/react';
 
 function App() {
 
@@ -18,6 +19,7 @@ function App() {
                     <Route path="/leaderboard" element={<Leaderboard/>}/>
                 </Routes>
             </ConnectionStateProvider>
+            <SpeedInsights />
         </main>
     )
 }
