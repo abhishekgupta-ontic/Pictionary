@@ -2,6 +2,8 @@ import {useState} from "react";
 import {socket} from "../socket.js";
 import {useConnectionState} from "../ConnectionStateContext.jsx";
 import {useNavigate} from 'react-router-dom';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const JoinRoom = () => {
     const {roomName, setRoomName} = useConnectionState();
@@ -12,7 +14,16 @@ const JoinRoom = () => {
 
     function handleJoin() {
         if (roomName1 === "") {
-            alert("Please enter a room name");
+            toast.error("Room name cannot be empty", {
+                position: "top-center",
+                autoClose: 1000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: false,
+                draggable: true,
+                progress: undefined,
+                theme: "light"
+            });
             return;
         }
         if (playerName === "") {
@@ -22,11 +33,29 @@ const JoinRoom = () => {
 
         socket.emit("joinRoom", roomName1, playerName, (response) => {
             if (response.code === 200) {
-                console.log(response);
+                toast.success(`Joined Room "${roomName1}"`, {
+                    position: "top-center",
+                    autoClose: 1000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: false,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "light",
+                });
                 setRoomName(roomName1);
                 navigate(`/play/?room=${roomName1}`);
             } else {
-                alert(response.message);
+                toast.error(`Room "${roomName1}" doesn't exists`, {
+                    position: "top-center",
+                    autoClose: 1000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: false,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "light",
+                });
             }
         });
 
@@ -51,6 +80,18 @@ const JoinRoom = () => {
                     Join
                 </button>
             </div>
+            <ToastContainer
+                position="top-center"
+                autoClose={3000}
+                hideProgressBar={false}
+                newestOnTop={false}
+                closeOnClick
+                rtl={false}
+                pauseOnFocusLoss
+                draggable
+                pauseOnHover={false}
+                theme="dark"
+            />
         </main>
 )}
 export default JoinRoom
