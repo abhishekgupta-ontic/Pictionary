@@ -6,7 +6,7 @@
 
 <h2>🚀 Demo</h2>
 
-[Pictionary - Multiplayer Game](pictionary-jaysabva.vercel.app)
+[Pictionary - Multiplayer Game](https://pictionary-jaysabva.vercel.app/)
 
 <h2>Project Screenshots:</h2>
 
