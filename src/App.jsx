@@ -6,6 +6,7 @@ import {ConnectionStateProvider} from "./ConnectionStateContext.jsx";
 import Play from "./pages/play.jsx";
 import Leaderboard from "./pages/leaderboard.jsx";
 import { SpeedInsights } from '@vercel/speed-insights/react';
+import { Analytics } from "@vercel/analytics/react";
 
 function App() {
 
@@ -20,6 +21,7 @@ function App() {
                 </Routes>
             </ConnectionStateProvider>
             <SpeedInsights />
+            <Analytics />
         </main>
     )
 }
