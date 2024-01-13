@@ -40,8 +40,19 @@ const CreateRoom = () => {
                     theme: "light",
                 });
             }
-            else
+            else {
+                toast.success(`Created Room "${roomName}"`, {
+                    position: "top-center",
+                    autoClose: 1000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: false,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "light",
+                });
                 navigate(`/play/?room=${roomName}`);
+            }
         })
     }
 
