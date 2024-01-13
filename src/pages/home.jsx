@@ -28,10 +28,12 @@ const Home = () => {
                     <JoinRoom/>
                 </div>
             ) : (
-                <div>
-                <h1 className="text-4xl text-center mt-12 font-mono">
-                    🔗 Please connect to the server to play 🎮
-                </h1>
+                <div className="flex flex-col items-center">
+                    <h1 className="text-4xl text-center mt-12 font-mono">
+                        🔗 Please connect to the server to play 🎮
+                    </h1>
+                    <img src="/istockphoto-1432965053-2048x2048.webp" className="w-full max-w-[50%] mt-10"
+                         alt="Server Connection Image"/>
                 </div>
             )}
         </main>
