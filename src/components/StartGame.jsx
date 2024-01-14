@@ -18,9 +18,9 @@ const StartGame = () => {
             setHostName(hostName);
         });
 
-        socket.on("startGame", () => {
+        socket.on("startGame", (timer) => {
             setIsStarted(true);
-            setTimer(10);
+            setTimer(timer);
         });
 
         socket.on("endGame", () => {

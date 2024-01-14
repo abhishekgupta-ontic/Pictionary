@@ -2,12 +2,16 @@ import {useState} from "react";
 import {socket} from "../socket.js";
 import {useConnectionState} from "../ConnectionStateContext.jsx";
 import {useNavigate} from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
+import {ToastContainer, toast} from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+
 const CreateRoom = () => {
     const {roomName, setRoomName} = useConnectionState();
     const {isCreated, setIsCreated} = useConnectionState();
     const {playerName, setPlayerName} = useConnectionState();
+    const [isCustom, setIsCustom] = useState(false)
+    const [rounds, setRounds] = useState(3);
+    const [time, setTime] = useState(60);
 
     const navigate = useNavigate();
 
@@ -25,10 +29,9 @@ const CreateRoom = () => {
             });
             return;
         }
-        socket.emit("createGame", roomName, playerName, (response) => {
+        socket.emit("createGame", roomName, playerName, rounds, time, (response) => {
             setIsCreated(!isCreated);
-            if (response.code == 400)
-            {
+            if (response.code == 400) {
                 toast.error(`Room "${roomName}" already exists.`, {
                     position: "top-center",
                     autoClose: 1000,
@@ -39,8 +42,7 @@ const CreateRoom = () => {
                     progress: undefined,
                     theme: "light",
                 });
-            }
-            else {
+            } else {
                 toast.success(`Created Room "${roomName}"`, {
                     position: "top-center",
                     autoClose: 1000,
@@ -58,19 +60,59 @@ const CreateRoom = () => {
 
     return (
         <main className="container mx-auto max-w-md border rounded-md text-center mt-8 bg-red-500">
-            <h1 className="text-3xl text-center font-mono text-white pt-3 pb-3 bg-orange-500">Create a Room 🛖</h1>
+            <h1 className="text-3xl text-center font-mono text-white pt-3 pb-3 bg-orange-500">
+                Create a Room 🛖
+            </h1>
             <div
                 className="relative overflow-x-auto max-h-60 overflow-y-auto bg-gradient-to-b from-gray-800 to-gray-700 p-4 rounded-md">
-                <input
-                    className="border-2 border-gray-500 rounded-md p-2 m-2 w-72 placeholder:text-center text-center"
-                    type="text"
-                    placeholder="Enter Room Name"
-                    value={roomName}
-                    onChange={(e) => setRoomName(e.target.value)}
-                />
+                {!isCustom ? (
+                    <input
+                        className="border-2 border-gray-500 rounded-md p-2 w-64 placeholder:text-center text-center"
+                        type="text"
+                        placeholder="Enter Room Name"
+                        value={roomName}
+                        onChange={(e) => setRoomName(e.target.value)}
+                    />
+                ) : (
+                    <div className="inline-block">
+                        <div className="inline-block">
+                            <p className="inline-block text-white">Rounds:</p>
+                            <select
+                                className="border-2 border-gray-500 rounded-md p-2 m-2 placeholder:text-center text-center"
+                                value={rounds}
+                                onChange={(e) => setRounds(e.target.value)}
+                            >
+                                <option value={3}>3</option>
+                                <option value={5}>5</option>
+                                <option value={10}>10</option>
+                            </select>
+                        </div>
+
+                        <div className="inline-block">
+                            <p className="text-white inline-block">Time:</p>
+                            <select
+                                className="border-2 border-gray-500 rounded-md p-2 m-2 placeholder:text-center text-center"
+                                value={time}
+                                onChange={(e) => setTime(e.target.value)}
+                            >
+                                <option value={30}>30</option>
+                                <option value={60}>60</option>
+                                <option value={90}>90</option>
+                                <option value={120}>120</option>
+                            </select>
+                        </div>
+                    </div>
+                )}
+
+                <button
+                    onClick={() => setIsCustom(!isCustom)}
+                    className="bg-red-500 text-white font-bold py-2 px-1 m-2 rounded-md hover:bg-red-400 focus:outline-none focus:ring focus:border-red-300"
+                >
+                    🛠️
+                </button>
                 <button
                     onClick={handleCreate}
-                    className="bg-green-500 text-white font-bold py-2 px-4 rounded-md hover:bg-green-400 focus:outline-none focus:ring focus:border-green-300"
+                    className="bg-green-500 text-white font-bold py-2 px-3 rounded-md hover:bg-green-400 focus:outline-none focus:ring focus:border-green-300"
                 >
                     Create
                 </button>
