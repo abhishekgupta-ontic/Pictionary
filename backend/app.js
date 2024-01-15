@@ -27,7 +27,7 @@ io.on("connection", (client) => {
     console.log('Client connected...', client.id);
 
 //     createGame
-    client.on("createGame", async (name, username, res) => {
+    client.on("createGame", async (name, username, rounds, time, res) => {
         try {
             const roomJson = {
                 "users": [{
@@ -46,6 +46,8 @@ io.on("connection", (client) => {
                 },
                 "count": 1,
                 "turnRem": [client.id],
+                "time": parseInt(time),
+                "rounds": parseInt(rounds),
                 "createdAt": new Date().toISOString()
             };
 
@@ -247,7 +249,8 @@ io.on("connection", (client) => {
 
             io.to(name).emit('clearCanvas');
             await redisClient.json_set(name, '.canvasState', {});
-            io.to(name).emit("startGame");
+            const timer = await redisClient.json_get(name, '.time');
+            io.to(name).emit("startGame", timer);
             io.to(name).emit("wordLength", word.length);
             io.to(name).emit("recv-msg", `Game started`, "🚀");
             console.log("game started at " + name);
@@ -298,7 +301,8 @@ io.on("connection", (client) => {
 
                 console.log("Jay Sabva");
                 console.log("game ended at " + name);
-            }, 10000);
+            }, timer * 1000);
+
         } catch (e) {
             console.log(e);
         }
@@ -324,15 +328,11 @@ io.on("connection", (client) => {
                 // update score
                 roomJson.users = roomJson.users.map(user => {
                     if (user.socketId === client.id) {
-                        user.score = parseInt(user.score) + (100 - (10 - timer));
+                        user.score = Math.floor(parseInt(user.score) + 100 * (1 / (roomJson.time - timer)));
                     }
                     return user;
                 });
                 await redisClient.json_set(name, '.users', roomJson.users);
-                // const roomJson = await redisClient.json_get(name, '.');
-                // const user = roomJson.users.find(user => user.username === username);
-                // user.score = parseInt(user.score) + (100 - (10 - timer));
-                // await redisClient.json_set(name, '.users', roomJson.users);
                 await redisClient.json_arrappend(name, '.gameState.userWhoGuessed', client.id);
                 console.log("right");
             } else {
