@@ -4,6 +4,7 @@ import {useConnectionState} from "../../ConnectionStateContext.jsx";
 import LeaveRoom from "../LeaveRoom.jsx";
 import StartGame from "../StartGame.jsx";
 
+// i can also use normal point with color sharing but previous point will be not shown for new User
 const DrawingBoard = () => {
     const [color, setColor] = useState('#000000');
     const [size, setSize] = useState(2);
@@ -11,6 +12,7 @@ const DrawingBoard = () => {
     const canvasRef = useRef(null);
     const {roomName} = useConnectionState();
     const {playerName} = useConnectionState();
+    const {rounds, setRounds} = useConnectionState();
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -30,6 +32,11 @@ const DrawingBoard = () => {
 
         socket.on('clearCanvas', () => {
             clearCanvas();
+        });
+
+        socket.on("roundDetails", (currRound, totalRounds) => {
+            setRounds({totalRounds: totalRounds, currRound:currRound});
+            console.log(rounds);
         });
 
         socket.on("draw", handleCanvasData);
@@ -110,6 +117,7 @@ const DrawingBoard = () => {
             </div>
 
             <div className="flex items-center mt-4 space-x-4">
+                <p className="text-black font-semibold ml-2">Round: {rounds.currRound}/{rounds.totalRounds}</p>
                 <label className="text-black font-semibold">🖌 Color:</label>
                 <select
                     value={color}

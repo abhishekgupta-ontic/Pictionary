@@ -82,6 +82,7 @@ const CreateRoom = () => {
                                 value={rounds}
                                 onChange={(e) => setRounds(e.target.value)}
                             >
+                                <option value={2}>2</option>
                                 <option value={3}>3</option>
                                 <option value={5}>5</option>
                                 <option value={10}>10</option>
@@ -95,6 +96,7 @@ const CreateRoom = () => {
                                 value={time}
                                 onChange={(e) => setTime(e.target.value)}
                             >
+                                <option value={10}>10</option>
                                 <option value={30}>30</option>
                                 <option value={60}>60</option>
                                 <option value={90}>90</option>
