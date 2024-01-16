@@ -48,6 +48,7 @@ io.on("connection", (client) => {
                 "turnRem": [client.id],
                 "time": parseInt(time),
                 "rounds": parseInt(rounds),
+                "currRound": 1,
                 "createdAt": new Date().toISOString()
             };
 
@@ -63,6 +64,8 @@ io.on("connection", (client) => {
 
             client.join(name);
             res({code: 200, message: `Room ${name} created`});
+
+            client.emit("roundDetails", 1, rounds);
 
             io.emit("addToGameList", {name: name, count: 1});
             console.log(`Room ${name} added to the game list.`);
@@ -84,6 +87,10 @@ io.on("connection", (client) => {
 
             const users = await redisClient.json_get(name, '.users');
             const user = users.find(user => user.username === username);
+
+            const currRound = await redisClient.json_get(name, '.currRound');
+            const rounds = await redisClient.json_get(name, '.rounds');
+            client.emit("roundDetails", currRound, rounds);
 
             if (user) {
                 console.log(`${username} Joined ${name} - redis`);
@@ -255,6 +262,9 @@ io.on("connection", (client) => {
             io.to(name).emit("recv-msg", `Game started`, "🚀");
             console.log("game started at " + name);
 
+            let currRound = await redisClient.json_get(name, '.currRound');
+            let totalRounds = await redisClient.json_get(name, '.rounds');
+
             setTimeout(async () => {
                 io.to(name).emit("endGame");
                 io.to(name).emit("recv-msg", `Game ended - The Word was ${word}`, "📢");
@@ -267,11 +277,17 @@ io.on("connection", (client) => {
 
                 console.log(turnTaken);
                 if (turnTaken.length === 0) {
-                    io.to(name).emit("wholeGameEnd", roomJson.users);
-                    await redisClient.del(name);
-                    io.emit("removeFromGameList", name);
-                    console.log("game deleted at " + name);
-                    return;
+                    if (currRound + 1 > totalRounds) {
+                        io.to(name).emit("wholeGameEnd", roomJson.users);
+                        await redisClient.del(name);
+                        io.emit("removeFromGameList", name);
+                        console.log("game deleted at " + name);
+                        return;
+                    }
+                    currRound += 1;
+                    await redisClient.json_set(name, '.currRound', currRound);
+                    io.to(name).emit("roundDetails", currRound, totalRounds);
+                    await redisClient.json_set(name, '.turnRem', roomJson.users.map(user => user.socketId));
                 }
                 console.log("Jay Sabva");
                 // change turn to next player
