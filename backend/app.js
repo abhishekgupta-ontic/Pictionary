@@ -328,7 +328,7 @@ io.on("connection", (client) => {
                 // update score
                 roomJson.users = roomJson.users.map(user => {
                     if (user.socketId === client.id) {
-                        user.score = Math.floor(parseInt(user.score) + 100 * (1 / (roomJson.time - timer)));
+                        user.score = parseInt(user.score) + timer;
                     }
                     return user;
                 });
