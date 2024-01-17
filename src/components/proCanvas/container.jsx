@@ -35,7 +35,7 @@ const DrawingBoard = () => {
         });
 
         socket.on("roundDetails", (currRound, totalRounds) => {
-            setRounds({totalRounds: totalRounds, currRound:currRound});
+            setRounds({totalRounds: totalRounds, currRound: currRound});
             console.log(rounds);
         });
 
@@ -43,6 +43,7 @@ const DrawingBoard = () => {
 
         return () => {
             socket.off("draw", handleCanvasData);
+            socket.off("clearCanvas");
         };
     }, []);
 
@@ -119,19 +120,13 @@ const DrawingBoard = () => {
             <div className="flex items-center mt-4 space-x-4">
                 <p className="text-black font-semibold ml-2">Round: {rounds.currRound}/{rounds.totalRounds}</p>
                 <label className="text-black font-semibold">🖌 Color:</label>
-                <select
+                <input
+                    type="color"
                     value={color}
                     onChange={changeColor}
                     className="p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500"
                     style={{backgroundColor: color}}
-                >
-                    {predefinedColors.map((predefinedColor, index) => (
-                        <option key={index} value={predefinedColor.value}
-                                style={{backgroundColor: predefinedColor.value}}>
-                            {predefinedColor.name}
-                        </option>
-                    ))}
-                </select>
+                />
 
                 <label className="text-black font-semibold">📏 Select Size:</label>
                 <input
