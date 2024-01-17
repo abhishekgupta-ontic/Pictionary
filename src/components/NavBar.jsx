@@ -60,12 +60,15 @@ const NavBar = () => {
                         )}
                         <button
                             onClick={handleConnect}
-                            className={`py-2 px-4 ${
-                                isConnected ? "bg-red-500" : "bg-green-500"
-                            } text-white rounded`}
+                            className={`py-2 px-4 rounded ${
+                                isConnected
+                                    ? "bg-red-500 hover:bg-red-700 focus:outline-none focus:ring focus:border-red-300"
+                                    : "bg-green-500 hover:bg-green-700 focus:outline-none focus:ring focus:border-green-300"
+                            } text-white`}
                         >
                             {isConnected ? "Connected" : "Connect"}
                         </button>
+
                     </div>
                 </div>
             </nav>
