@@ -18,18 +18,30 @@ const AvailableGames = () => {
         if (!isConnected) {
             setRooms([]);
         }
-        socket.emit("getRooms", (room) => {
+
+        const handleGetRooms = (room) => {
             setRooms(room);
             setRoomSet(new Set(room));
-        });
-        socket.on("addToGameList", (room) => {
-            setRooms((rooms) => [...rooms, room]);
-            setRoomSet((roomSet) => new Set([...roomSet, room]));
-        });
-        socket.on("removeFromGameList", (roomName) => {
+        };
+
+        const handleAddToGameList = (room) => {
+            setRooms((prevRooms) => [...prevRooms, room]);
+            setRoomSet((prevRoomSet) => new Set([...prevRoomSet, room]));
+        };
+
+        const handleRemoveFromGameList = (roomName) => {
             setRooms((prevRooms) => prevRooms.filter((r) => r.name !== roomName));
             setRoomSet((prevRoomSet) => new Set([...prevRoomSet].filter((r) => r.name !== roomName)));
-        });
+        };
+
+        socket.emit("getRooms", handleGetRooms);
+        socket.on("addToGameList", handleAddToGameList);
+        socket.on("removeFromGameList", handleRemoveFromGameList);
+
+        return () => {
+            socket.off("addToGameList", handleAddToGameList);
+            socket.off("removeFromGameList", handleRemoveFromGameList);
+        };
     }, [isConnected, isCreated]);
 
     return (
