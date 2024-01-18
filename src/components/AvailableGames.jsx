@@ -44,9 +44,24 @@ const AvailableGames = () => {
         };
     }, [isConnected, isCreated]);
 
+    function refreshRoomList() {
+        const handleGetRooms = (room) => {
+            setRooms(room);
+            setRoomSet(new Set(room));
+        };
+        socket.emit("getRooms", handleGetRooms);
+    }
     return (
         <main className="container mx-auto mt-8 max-w-md border rounded-md bg-green-500">
-            <h1 className="text-3xl text-center font-mono text-black mb-4 mt-4 bg-green-500">Available Rooms 🏘️</h1>
+            <div className="flex items-center justify-center">
+                <h1 className="text-3xl font-mono text-black mb-4 mt-4 bg-green-500">Available Rooms 🏘️</h1>
+                <button
+                    onClick={refreshRoomList}
+                    className="text-white text-3xl rounded-md ml-4 focus:outline-none"
+                >
+                    🔄
+                </button>
+            </div>
             <div
                 className="relative overflow-x-auto max-h-40 overflow-y-auto bg-gradient-to-b from-gray-800 to-gray-700 p-3 rounded-md">
                 <table className="w-full text-sm text-white">
