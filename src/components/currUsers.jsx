@@ -39,7 +39,7 @@ const CurrUsers = () => {
     return (
         <div>
             <div className="bg-green-500 flex items-center justify-between p-4 mb-4">
-                <h1 className="text-3xl font-mono text-black">Current Users</h1>
+                <h1 className="text-3xl font-mono text-black">Scoreboard</h1>
                 <button
                     onClick={refreshPlayerList}
                     className="text-white text-3xl rounded-md focus:outline-none"
