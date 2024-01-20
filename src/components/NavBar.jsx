@@ -56,6 +56,11 @@ const NavBar = () => {
                                 placeholder="Player Name"
                                 value={playerName}
                                 onChange={(e) => setPlayerName(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                        handleConnect();
+                                    }
+                                }}
                             />
                         )}
                         <button
