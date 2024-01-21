@@ -124,7 +124,7 @@ const DrawingBoard = () => {
                     type="color"
                     value={color}
                     onChange={changeColor}
-                    className="p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500"
+                    className="p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500 hover:border-blue-400"
                     style={{backgroundColor: color}}
                 />
 
@@ -134,6 +134,7 @@ const DrawingBoard = () => {
                     value={size}
                     min="1"
                     onChange={changeSize}
+                    placeholder={2}
                     className="p-2 border w-20 border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500"
                 />
 
