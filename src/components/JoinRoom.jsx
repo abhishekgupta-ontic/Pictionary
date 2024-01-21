@@ -72,6 +72,11 @@ const JoinRoom = () => {
                     type="text"
                     placeholder="Enter Room Name"
                     onChange={(e) => setRoomName1(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                            handleJoin();
+                        }
+                    }}
                 />
                 <button
                     onClick={handleJoin}
