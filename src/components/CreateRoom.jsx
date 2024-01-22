@@ -4,6 +4,7 @@ import {useConnectionState} from "../ConnectionStateContext.jsx";
 import {useNavigate} from 'react-router-dom';
 import {ToastContainer, toast} from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import Swal from "sweetalert2";
 
 const CreateRoom = () => {
     const {roomName, setRoomName} = useConnectionState();
@@ -12,10 +13,11 @@ const CreateRoom = () => {
     const [isCustom, setIsCustom] = useState(false)
     const [rounds, setRounds] = useState(3);
     const [time, setTime] = useState(60);
+    const [roomType, setRoomType] = useState("public");
 
     const navigate = useNavigate();
 
-    function handleCreate() {
+    async function handleCreate() {
         if (roomName === "") {
             toast.error("Room name cannot be empty", {
                 position: "top-center",
@@ -27,9 +29,29 @@ const CreateRoom = () => {
                 progress: undefined,
                 theme: "light"
             });
+            setIsCustom(false);
             return;
         }
-        socket.emit("createGame", roomName, playerName, rounds, time, (response) => {
+        let password = "";
+        if (roomType === "private") {
+            const { value: enteredPassword } = await Swal.fire({
+                title: 'Set Password',
+                input: 'text',
+                inputPlaceholder: 'Enter Room password (it cannot be empty)',
+                showCancelButton: true,
+                cancelButtonText: 'Cancel',
+                confirmButtonText: 'Create',
+                cancelButtonColor: '#d33',
+                confirmButtonColor: '#22c55e',
+            });
+
+            if (!enteredPassword) {
+                return; // User clicked cancel or closed the modal
+            }
+            password = enteredPassword;
+        }
+
+        socket.emit("createGame", roomName, playerName, rounds, time, password, (response) => {
             setIsCreated(!isCreated);
             if (response.code == 400) {
                 toast.error(`Room "${roomName}" already exists.`, {
@@ -102,6 +124,11 @@ const CreateRoom = () => {
                                 <option value={90}>90</option>
                                 <option value={120}>120</option>
                             </select>
+                        </div>
+                        <div className="inline-block">
+                            <button onClick={() => {if (roomType === "public") {setRoomType("private")} else {setRoomType("public")}}} className="bg-red-500 text-white font-bold py-2 px-1 m-2 rounded-md hover:bg-red-400 focus:outline-none focus:ring focus:border-red-300">
+                                {roomType === "public" ? "🔓" : "🔒"}
+                            </button>
                         </div>
                     </div>
                 )}
