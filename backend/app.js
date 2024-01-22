@@ -425,6 +425,9 @@ io.on("connection", (client) => {
     client.on("isPrivate", async (name, res) => {
         try {
             const roomPassword = await redisClient.json_get(name, '.password');
+            if (roomPassword === null)
+                res(-1);
+
             res(roomPassword !== "");
         } catch (e) {
             console.log(e);
