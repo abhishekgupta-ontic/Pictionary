@@ -4,6 +4,7 @@ import {useConnectionState} from "../ConnectionStateContext.jsx";
 import {useNavigate} from 'react-router-dom';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import Swal from "sweetalert2";
 
 const JoinRoom = () => {
     const {roomName, setRoomName} = useConnectionState();
@@ -12,7 +13,7 @@ const JoinRoom = () => {
 
     const navigate = useNavigate();
 
-    function handleJoin() {
+    async function handleJoin() {
         if (roomName1 === "") {
             toast.error("Room name cannot be empty", {
                 position: "top-center",
@@ -31,7 +32,33 @@ const JoinRoom = () => {
             return;
         }
 
-        socket.emit("joinRoom", roomName1, playerName, (response) => {
+        let password = "";
+        const isPrivateResponse = await new Promise((resolve) => {
+            socket.emit("isPrivate", roomName1, (response) => {
+                resolve(response);
+            });
+        });
+
+        if (isPrivateResponse === true) {
+            const { value: enteredPassword } = await Swal.fire({
+                title: 'This is a private room. Enter password',
+                input: 'text',
+                width: 400,
+                inputPlaceholder: 'Enter Room password (it cannot be empty)',
+                showCancelButton: true,
+                cancelButtonText: 'Cancel',
+                confirmButtonText: 'Join',
+                cancelButtonColor: '#d33',
+                confirmButtonColor: '#22c55e',
+            });
+
+            if (!enteredPassword) {
+                return; // User clicked cancel or closed the modal
+            }
+            password = enteredPassword;
+        }
+
+        socket.emit("joinRoom", roomName1, playerName, password, (response) => {
             if (response.code === 200) {
                 toast.success(`Joined Room "${roomName1}"`, {
                     position: "top-center",
@@ -46,7 +73,7 @@ const JoinRoom = () => {
                 setRoomName(roomName1);
                 navigate(`/play/?room=${roomName1}`);
             } else {
-                toast.error(`Room "${roomName1}" doesn't exists`, {
+                toast.error(response.message, {
                     position: "top-center",
                     autoClose: 1000,
                     hideProgressBar: false,
