@@ -96,8 +96,11 @@ const AvailableGames = () => {
                                 <td className="px-6 py-4 whitespace-nowrap font-mono text-lg">
                                     {room.count} 👤
                                 </td>
+                                <td className="px-6 py-4 whitespace-nowrap font-mono text-lg">
+                                    {room.isPrivate ? "🔐" : "🔓"}
+                                </td>
                                 <td className="px-6 py-4 text-right">
-                                    <RoomJoinbtn room={room.name}/>
+                                    <RoomJoinbtn room={room.name} isPrivate={room.isPrivate}/>
                                 </td>
                             </tr>
                         </React.Fragment>
