@@ -27,7 +27,7 @@ io.on("connection", (client) => {
     console.log('Client connected...', client.id);
 
 //     createGame
-    client.on("createGame", async (name, username, rounds, time, res) => {
+    client.on("createGame", async (name, username, rounds, time, password, res) => {
         try {
             const roomJson = {
                 "users": [{
@@ -49,6 +49,7 @@ io.on("connection", (client) => {
                 "time": parseInt(time),
                 "rounds": parseInt(rounds),
                 "currRound": 1,
+                "password": password,
                 "createdAt": new Date().toISOString()
             };
 
@@ -67,7 +68,7 @@ io.on("connection", (client) => {
 
             client.emit("roundDetails", 1, rounds);
 
-            io.emit("addToGameList", {name: name, count: 1});
+            io.emit("addToGameList", {name: name, count: 1, isPrivate: password !== ""});
             console.log(`Room ${name} added to the game list.`);
         } catch (e) {
             console.error("Error creating room:", e);
@@ -76,15 +77,23 @@ io.on("connection", (client) => {
     });
 
 //     joinRoom
-    client.on("joinRoom", async (name, username, res) => {
+    client.on("joinRoom", async (name, username, password, res) => {
         try {
             const exists = await redisClient.exists(name);
             if (!exists) {
                 console.log(`Room ${name} does not exist - redis`);
-                res({code: 404, message: `Room ${name} does not exist`});
+                res({code: 404, message: `Room "${name}" doesn't exists.`});
                 return;
             }
-
+            let roomPassword = await redisClient.json_get(name, '.password');
+            if (roomPassword !== "")
+            {
+                if (roomPassword !== password) {
+                    console.log(`Room ${name} password is incorrect - redis`);
+                    res({code: 404, message: `Password is incorrect for Room "${name}".`})
+                    return;
+                }
+            }
             const users = await redisClient.json_get(name, '.users');
             const user = users.find(user => user.username === username);
 
@@ -170,7 +179,8 @@ io.on("connection", (client) => {
             let roomKeys = await redisClient.keys('*');
             const roomPromises = roomKeys.map(async (room) => {
                 const count = await redisClient.json_get(room, '.count');
-                return {name: room, count: count};
+                const isPrivate = await redisClient.json_get(room, '.password') !== "";
+                return {name: room, count: count, isPrivate: isPrivate};
             });
 
             const rooms = await Promise.all(roomPromises);
@@ -408,6 +418,16 @@ io.on("connection", (client) => {
         } catch (e) {
             console.log(e);
 
+        }
+    })
+
+//     isPrivate
+    client.on("isPrivate", async (name, res) => {
+        try {
+            const roomPassword = await redisClient.json_get(name, '.password');
+            res(roomPassword !== "");
+        } catch (e) {
+            console.log(e);
         }
     })
 })
