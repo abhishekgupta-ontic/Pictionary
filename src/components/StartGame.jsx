@@ -1,6 +1,7 @@
 import { socket } from "../socket.js";
 import { useConnectionState } from "../ConnectionStateContext.jsx";
 import { useEffect, useState } from "react";
+import Swal from "sweetalert2";
 
 const StartGame = () => {
     const { isStarted, setIsStarted } = useConnectionState();
@@ -63,14 +64,28 @@ const StartGame = () => {
                     <button
                         className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
                         onClick={() => {
-                            let word = prompt("Enter a word");
-                            word = word.replace(/[^a-zA-Z]/g, "");
-                            if (word === "") {
-                                alert("Please enter a valid word to start the game");
-                                return;
-                            }
-                            setCurrWord(word);
-                            socket.emit("startGame", roomName, word);
+                            Swal.fire({
+                                title: 'Enter a word',
+                                input: 'text',
+                                inputAttributes: {
+                                    autocapitalize: 'off',
+                                },
+                                showCancelButton: true,
+                                confirmButtonText: 'Start Game',
+                                cancelButtonText: 'Cancel',
+                                cancelButtonColor: '#d33',
+                                confirmButtonColor: '#22c55e',
+                                inputPlaceholder: 'Example: "Apple"',
+                                preConfirm: (word) => {
+                                    word = word.replace(/[^a-zA-Z]/g, '');
+                                    if (!word) {
+                                        Swal.showValidationMessage('Please enter a valid word to start the game');
+                                    } else {
+                                        setCurrWord(word);
+                                        socket.emit('startGame', roomName, word);
+                                    }
+                                },
+                            });
                         }}
                     >
                         Start Game
