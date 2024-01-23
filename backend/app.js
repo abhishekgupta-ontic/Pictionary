@@ -338,8 +338,8 @@ io.on("connection", (client) => {
     client.on("isGuessRight", async (name, username, word, timer) => {
         try {
             const currWord = await redisClient.json_get(name, '.gameState.currentWord');
+            const userWhoGuessed = await redisClient.json_get(name, '.gameState.userWhoGuessed');
             if (currWord.toLowerCase() === word.toLowerCase()) {
-                const userWhoGuessed = await redisClient.json_get(name, '.gameState.userWhoGuessed');
                 if (userWhoGuessed.includes(client.id)) {
                     console.log("already guessed");
                     return;
@@ -361,7 +361,17 @@ io.on("connection", (client) => {
                 await redisClient.json_set(name, '.users', roomJson.users);
                 await redisClient.json_arrappend(name, '.gameState.userWhoGuessed', client.id);
                 console.log("right");
-            } else {
+            }
+            else {
+                const distance = levenshtein_distance(currWord.toLowerCase(), word.toLowerCase());
+                if (userWhoGuessed.includes(client.id) && distance <= 1) {
+                    console.log("already guessed");
+                    return;
+                }
+                if (distance <= 1) {
+                    io.to(name).emit("recv-msg", `${username} is so close to the word`, "📢");
+                    return;
+                }
                 io.to(name).emit("recv-msg", word, username);
             }
         } catch (e) {
@@ -457,6 +467,35 @@ setInterval(async () => {
         console.log(e);
     }
 }, 300000);
+
+const levenshtein_distance = (currWord, word) => {
+    const m = currWord.length;
+    const n = word.length;
+
+    if (m === 0) return n;
+    if (n === 0) return m;
+
+    const dp = Array(2).fill(0).map(() => Array(n + 1).fill(0));
+
+    for (let j = 0; j <= n; j++) {
+        dp[0][j] = j;
+    }
+
+    for (let i = 1; i <= m; i++) {
+        dp[i % 2][0] = i;
+
+        for (let j = 1; j <= n; j++) {
+            const cost = currWord[i - 1] === word[j - 1] ? 0 : 1;
+            dp[i % 2][j] = Math.min(
+                dp[(i - 1) % 2][j] + 1,    // Deletion
+                dp[i % 2][j - 1] + 1,       // Insertion
+                dp[(i - 1) % 2][j - 1] + cost // Substitution
+            );
+        }
+    }
+
+    return dp[m % 2][n];
+};
 server.listen(3000, () => {
     console.log('listening on *:3000');
 });
