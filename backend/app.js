@@ -457,7 +457,9 @@ setInterval(async () => {
         const roomPromises = roomKeys.map(async (room) => {
             const createdAt = await redisClient.json_get(room, '.createdAt');
             const diff = moment().diff(createdAt, 'minutes');
-            if (diff >= 5) {
+            if (diff >= 10) {
+                const users = await redisClient.json_get(room, '.users');
+                io.to(room).emit("wholeGameEnd", users);
                 await redisClient.del(room);
                 io.emit("removeFromGameList", room);
                 console.log("game deleted at " + room);
