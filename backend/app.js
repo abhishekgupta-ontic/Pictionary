@@ -348,6 +348,7 @@ io.on("connection", (client) => {
                 const randomIndex = Math.floor(Math.random() * joy.length);
                 const randomJoy = joy[randomIndex];
 
+                io.to(client.id).emit("rightWord", currWord);
                 io.to(name).emit("recv-msg", `${randomJoy} ${username} guessed the word correctly`, "📢");
 
                 let roomJson = await redisClient.json_get(name, '.');
