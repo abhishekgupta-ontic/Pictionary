@@ -26,10 +26,15 @@ const StartGame = () => {
 
         socket.on("endGame", () => {
             setIsStarted(false);
+            setCurrWord("");
         });
 
         socket.on("wordLength", (wordLength) => {
             setWordLength(wordLength);
+        });
+
+        socket.on("rightWord", (word) => {
+            setCurrWord(word);
         });
 
         const timerInterval = setInterval(() => {
@@ -44,6 +49,7 @@ const StartGame = () => {
             socket.off("getHostName");
             socket.off("endGame");
             socket.off("wordLength");
+            socket.off("rightWord");
         };
     }, [isStarted, timer, roomName]); // Include isStarted, timer, and roomName in the dependency array
 
@@ -52,8 +58,11 @@ const StartGame = () => {
             {isStarted ? (
                 <div>
                     <p className={`font-semibold text-lg text-${hostName.turn === socket.id ? 'green' : 'blue'}-500 whitespace-nowrap`}>
-                        {/* if host is this user then show the word else show that word as  ___ as its length */}
-                        {hostName.turn === socket.id ? <span>Your word is: <span className="font-bold">{currWord}</span></span> : `Correct word is: ${"_ ".repeat(wordLength)}`}
+                        {hostName.turn === socket.id ? (
+                            <span>Your word is: <span className="font-bold">{currWord}</span></span>
+                        ) : (
+                            <span>Correct word is: {currWord ? <span className="text-red-600"> {currWord} </span>: "_ ".repeat(wordLength)}</span>
+                        )}
                     </p>
                     <p className={`font-bold text-${timer > 0 ? 'yellow' : 'red'}-500 whitespace-nowrap`}>
                         {timer > 0 ? `Time remaining: ${timer} seconds` : 'Game in progress'}
