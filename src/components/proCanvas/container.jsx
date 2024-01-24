@@ -13,6 +13,7 @@ const DrawingBoard = () => {
     const {roomName} = useConnectionState();
     const {playerName} = useConnectionState();
     const {rounds, setRounds} = useConnectionState();
+    const {hostName} = useConnectionState();
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -111,41 +112,43 @@ const DrawingBoard = () => {
                     height="600"
                     className="border-4 border-slate-600 border-b-double"
                     ref={canvasRef}
-                    onMouseDown={handleMouseDown}
-                    onMouseUp={handleMouseUp}
-                    onMouseMove={drawOnCanvas}
+                    onMouseDown={hostName.turn === socket.id ? handleMouseDown : null}
+                    onMouseUp={hostName.turn === socket.id ? handleMouseUp : null}
+                    onMouseMove={hostName.turn === socket.id ? drawOnCanvas : null}
                 ></canvas>
             </div>
 
             <div className="flex items-center mt-4 space-x-4">
                 <p className="text-black font-semibold ml-2">Round: {rounds.currRound}/{rounds.totalRounds}</p>
-                <label className="text-black font-semibold">🖌 Color:</label>
-                <input
-                    type="color"
-                    value={color}
-                    onChange={changeColor}
-                    className="p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500 hover:border-blue-400"
-                    style={{backgroundColor: color}}
-                />
+                <div className={`flex items-center space-x-4 ${hostName.turn === socket.id ? 'visible' : 'invisible'}`}>
+                    <label className="text-black font-semibold">🖌 Color:</label>
+                    <input
+                        type="color"
+                        value={color}
+                        onChange={changeColor}
+                        className="p-2 border border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500 hover:border-blue-400"
+                        style={{backgroundColor: color}}
+                    />
 
-                <label className="text-black font-semibold">📏 Select Size:</label>
-                <input
-                    type="number"
-                    value={size}
-                    min="1"
-                    onChange={changeSize}
-                    placeholder={2}
-                    className="p-2 border w-20 border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500"
-                />
+                    <label className="text-black font-semibold">📏 Select Size:</label>
+                    <input
+                        type="number"
+                        value={size}
+                        min="1"
+                        onChange={changeSize}
+                        placeholder={2}
+                        className="p-2 border w-20 border-gray-300 rounded focus:outline-none focus:ring focus:border-blue-500"
+                    />
 
-                <button
-                    onClick={() => {
-                        socket.emit('clearCanvas', roomName, playerName);
-                    }}
-                    className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 focus:outline-none"
-                >
-                    Clear Canvas
-                </button>
+                    <button
+                        onClick={() => {
+                            socket.emit('clearCanvas', roomName, playerName);
+                        }}
+                        className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 focus:outline-none"
+                    >
+                        Clear Canvas
+                    </button>
+                </div>
 
                 <LeaveRoom/>
 
