@@ -24,9 +24,52 @@ const StartGame = () => {
             setTimer(timer);
         });
 
-        socket.on("endGame", () => {
+        socket.on("endGame", (word) => {
             setIsStarted(false);
             setCurrWord("");
+            if (hostName.turn !== socket.id) {
+                Swal.fire({
+                    title: 'Time Over',
+                    html: `
+                <div class="bg-yellow-100 p-4 rounded-md">
+                    <p class="text-red-500 font-bold text-center">Guess Word: <span class="text-green-500 text-center">${word}</span></p>
+                    ${
+                        currWord
+                            ? `<span class="text-green-500">You guessed it correctly!</span>`
+                            : `<span class="text-red-500">Better luck next time!</span>`
+                    }
+                </div>
+            `,
+                    timer: 5000,
+                    timerProgressBar: true,
+                    showConfirmButton: false,
+                    showCloseButton: false,
+                    showCancelButton: false,
+                    showDenyButton: false,
+                    allowEscapeKey: false,
+                    allowOutsideClick: false,
+                    allowEnterKey: false,
+                });
+            }
+            else {
+                Swal.fire({
+                    title: 'Time Over',
+                    html: `
+                    <div class="bg-yellow-100 p-4 rounded-md">
+                        <p class="text-red-500 font-bold text-center">Now it&apos;s your time to guess.</p>
+                    </div>
+                    `,
+                    timer: 5000,
+                    timerProgressBar: true,
+                    showConfirmButton: false,
+                    showCloseButton: false,
+                    showCancelButton: false,
+                    showDenyButton: false,
+                    allowEscapeKey: false,
+                    allowOutsideClick: false,
+                    allowEnterKey: false,
+                });
+            }
         });
 
         socket.on("wordLength", (wordLength) => {

@@ -276,8 +276,8 @@ io.on("connection", (client) => {
             let totalRounds = await redisClient.json_get(name, '.rounds');
 
             setTimeout(async () => {
-                io.to(name).emit("endGame");
-                io.to(name).emit("recv-msg", `Game ended - The Word was ${word}`, "📢");
+                io.to(name).emit("endGame", word);
+                // io.to(name).emit("recv-msg", `Game ended - The Word was ${word}`, "📢");
 
                 // clear canvas
                 io.to(name).emit('clearCanvas');
