@@ -1,6 +1,6 @@
 <h1 align="center" id="title">Pictionary</h1>
 
-<p align="center"><img src="https://socialify.git.ci/JaySabva/Pictionary/image?description=1&amp;font=Inter&amp;forks=1&amp;issues=1&amp;language=1&amp;name=1&amp;owner=1&amp;pattern=Plus&amp;pulls=1&amp;stargazers=1&amp;theme=Light" alt="project-image"></p>
+<!--- <p align="center"><img src="https://socialify.git.ci/JaySabva/Pictionary/image?description=1&amp;font=Inter&amp;forks=1&amp;issues=1&amp;language=1&amp;name=1&amp;owner=1&amp;pattern=Plus&amp;pulls=1&amp;stargazers=1&amp;theme=Light" alt="project-image"></p> --->
 
 <p id="description">The project is a collaborative drawing and guessing game allowing users to create or join rooms view player counts and play in a turn-based manner. Players take turns draw- ing a chosen word while others attempt to guess. Points are awarded based on timing with backend validations preventing certain actions kick-out voting and a post-game leaderboard. Real-time canvas sharing with color and brush selection.</p>
 
