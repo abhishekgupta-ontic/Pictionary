@@ -4,7 +4,7 @@
 
 <p id="description">The project is a collaborative drawing and guessing game allowing users to create or join rooms view player counts and play in a turn-based manner. Players take turns draw- ing a chosen word while others attempt to guess. Points are awarded based on timing with backend validations preventing certain actions kick-out voting and a post-game leaderboard. Real-time canvas sharing with color and brush selection.</p>
 
-<h2>🚀 Demo</h2>
+<h2>🚀 Now Live</h2>
 
 [Pictionary - Multiplayer Game](https://pictionary-jaysabva.vercel.app/)
 
