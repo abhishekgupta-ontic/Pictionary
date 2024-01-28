@@ -27,7 +27,7 @@ Here're some of the project's best features:
 *   Kickout User
 *   Turn based GamePlay
 *   Leadeboard
-
+*   Round Based GamePlay
 
 
 <h2>💻 Built with</h2>
