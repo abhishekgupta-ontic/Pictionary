@@ -28,7 +28,7 @@ Here're some of the project's best features:
 *   Turn based GamePlay
 *   Leadeboard
 *   Round Based GamePlay
-
+*   Public/Private Rooms
 
 <h2>💻 Built with</h2>
 
