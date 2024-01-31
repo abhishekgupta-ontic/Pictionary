@@ -29,7 +29,7 @@ Here're some of the project's best features:
 *   Leadeboard
 *   Round Based GamePlay
 *   Public/Private Rooms
-
+*   Password for Private Rooms
 <h2>💻 Built with</h2>
 
 Technologies used in the project:
