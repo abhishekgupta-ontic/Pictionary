@@ -119,6 +119,9 @@ const StartGame = () => {
                             Swal.fire({
                                 title: 'Enter a word',
                                 input: 'text',
+                                denyButtonText: 'Random🎲',
+                                denyButtonColor: '#0096FF',
+                                showDenyButton: true,
                                 inputAttributes: {
                                     autocapitalize: 'off',
                                 },
@@ -136,6 +139,14 @@ const StartGame = () => {
                                         setCurrWord(word);
                                         socket.emit('startGame', roomName, word);
                                     }
+                                },
+                                denyButtonClose: false,
+                                preDeny: () => {
+                                    socket.emit('randomWord', (word) => {
+                                        Swal.getInput().value = word;
+                                        setCurrWord(word);
+                                    });
+                                    return false;
                                 },
                             });
                         }}
