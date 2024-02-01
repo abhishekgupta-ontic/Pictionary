@@ -4,7 +4,7 @@ const app = express()
 const path = require('path');
 const moment = require('moment');
 const {Server} = require("socket.io")
-
+const { words } = require('./word');
 const redis = require('ioredis-rejson');
 
 const redisClient = new redis({
@@ -440,6 +440,17 @@ io.on("connection", (client) => {
                 res(-1);
 
             res(roomPassword !== "");
+        } catch (e) {
+            console.log(e);
+        }
+    })
+
+//     randomWord From Server
+    client.on("randomWord", async (res) => {
+        try {
+            console.log("randomWord");
+            const randomIndex = Math.floor(Math.random() * words.length);
+            res(words[randomIndex]);
         } catch (e) {
             console.log(e);
         }
