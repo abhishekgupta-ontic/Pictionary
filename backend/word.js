@@ -475,5 +475,9 @@ const words = [
     "disco",
     "needle",
     "bun",
+    "ginger",
+    "sweater",
+    "pumpkin",
+    "cage"
 ];
 module.exports = { words };
