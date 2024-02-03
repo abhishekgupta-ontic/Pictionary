@@ -1,40 +1,63 @@
-<h1 align="center" id="title">Pictionary</h1>
+<h1 align="center" id="title">🎨 Pictionary - WoC 6.0 (Node.js)</h1>
 
-<!--- <p align="center"><img src="https://socialify.git.ci/JaySabva/Pictionary/image?description=1&amp;font=Inter&amp;forks=1&amp;issues=1&amp;language=1&amp;name=1&amp;owner=1&amp;pattern=Plus&amp;pulls=1&amp;stargazers=1&amp;theme=Light" alt="project-image"></p> --->
+<p align="center">
+  <img src="https://iili.io/JYfwHIj.md.png" alt="project-screenshot">
+</p>
+<p align="center"> Video coming soon... </p>
+<p align="center">
+  <a href="https://pictionary-jaysabva.vercel.app/"><strong>🚀 Play Pictionary Now</strong></a>
+</p>
 
-<p id="description">The project is a collaborative drawing and guessing game allowing users to create or join rooms view player counts and play in a turn-based manner. Players take turns draw- ing a chosen word while others attempt to guess. Points are awarded based on timing with backend validations preventing certain actions kick-out voting and a post-game leaderboard. Real-time canvas sharing with color and brush selection.</p>
+<p id="description">Pictionary is not just a game; it's an artistic journey! Dive into the world of collaborative drawing and guessing, where creativity knows no bounds. Create or join rooms, unleash your artistic flair, and compete on the global leaderboard. Let the strokes of your imagination flow!</p>
 
-<h2>🚀 Now Live</h2>
+<h2>Project Gallery 🎨</h2>
 
-[Pictionary - Multiplayer Game](https://pictionary-jaysabva.vercel.app/)
-
-<h2>Project Screenshots:</h2>
-
-[![JYfwHIj.md.png](https://iili.io/JYfwHIj.md.png)](https://freeimage.host/i/JYfwHIj)
-[![JYfjymb.md.png](https://iili.io/JYfjymb.md.png)](https://freeimage.host/i/JYfjymb)
-[![JYfwdLQ.md.png](https://iili.io/JYfwdLQ.md.png)](https://freeimage.host/i/JYfwdLQ)
-[![JYfwnpa.md.png](https://iili.io/JYfwnpa.md.png)](https://freeimage.host/i/JYfwnpa)
-[![JYfjm7e.md.png](https://iili.io/JYfjm7e.md.png)](https://freeimage.host/i/JYfjm7e)
-[![JYfjpku.md.png](https://iili.io/JYfjpku.md.png)](https://freeimage.host/i/JYfjpku)
-
+<p align="left">
+  <img src="https://iili.io/JYfwHIj.md.png" alt="screenshot-1" width="500">
+  <img src="https://iili.io/JYfjymb.md.png" alt="screenshot-2" width="500">
+  <img src="https://iili.io/JYfwdLQ.md.png" alt="screenshot-3" width="500">
+  <img src="https://iili.io/JYfwnpa.md.png" alt="screenshot-4" width="500">
+  <img src="https://iili.io/JYfjm7e.md.png" alt="screenshot-5" width="500">
+  <img src="https://iili.io/JYfjpku.md.png" alt="screenshot-6" width="500">
+</p>
 
 <h2>🧐 Features</h2>
 
-Here're some of the project's best features:
+Discover the magic within Pictionary:
 
-*   Real-Time Canvas Sharing
-*   Create-Join Rooms
-*   Kickout User
-*   Turn based GamePlay
-*   Leadeboard
-*   Round Based GamePlay
-*   Public/Private Rooms
-*   Password for Private Rooms
-<h2>💻 Built with</h2>
+*   **Real-Time Canvas Sharing**
+*   **Create-Join Rooms**
+*   **Kickout User**
+*   **Public/Private Rooms**
+*   **Password-Protection for Private Rooms**
+*   **Round Based Gameplay**
+*   **Turn-based Gameplay**
+*   **Leaderboard**: Compete and see your name in lights!
 
-Technologies used in the project:
+<h2>🛠 Technologies Used</h2>
 
-*   Node.Js
-*   Socket.IO
-*   React
-*   Redis
+### Frontend
+*   ![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=white) 
+*   ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white) 
+*   ![Toastify](https://img.shields.io/badge/Toastify-FF8800?style=for-the-badge&logo=toastify&logoColor=white) 
+*   ![Canvas Confetti](https://img.shields.io/badge/Canvas%20Confetti-0099CC?style=for-the-badge&logo=canvas&logoColor=white) 
+*   ![SweetAlert2](https://img.shields.io/badge/SweetAlert2-8B5CF6?style=for-the-badge&logo=sweetalert&logoColor=white) 
+*   ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white) 
+
+### Backend
+*   ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white) 
+*   ![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?style=for-the-badge&logo=socket.io&logoColor=white) 
+
+### Database
+*   ![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
+  
+<h3>Deployment Platforms</h3>
+
+*   Backend: [![Render](https://img.shields.io/badge/Render-606060?style=for-the-badge&logo=render&logoColor=white)](https://render.com/) 
+*   Frontend: [![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
+
+
+<p align="center">Let your imagination run wild! 🚀</p>
+
+## ✍️ Random Dev Quote 
+![Dev Quote](https://quotes-github-readme.vercel.app/api?type=horizontal&theme=radical)
