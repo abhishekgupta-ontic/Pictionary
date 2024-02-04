@@ -188,7 +188,6 @@ const words = [
     "quilt",
     "open",
     "lemon",
-    "kiss",
     "jar",
     "archer",
     "bow",
@@ -405,7 +404,6 @@ const words = [
     "elevator",
     "pig",
     "swimsuit",
-    "bikini",
     "shorts",
     "mow",
     "window",
@@ -478,6 +476,11 @@ const words = [
     "ginger",
     "sweater",
     "pumpkin",
-    "cage"
+    "cage",
+    "spacecraft",
+    "satellite",
+    "astronaut",
+    "school",
+    "schoolbag"
 ];
 module.exports = { words };
