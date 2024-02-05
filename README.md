@@ -13,12 +13,12 @@
 <h2>Project Gallery 🎨</h2>
 
 <p align="left">
-  <img src="https://iili.io/JYfwHIj.md.png" alt="screenshot-1" width="200">
-  <img src="https://iili.io/JYfjymb.md.png" alt="screenshot-2" width="200">
-  <img src="https://iili.io/JYfwdLQ.md.png" alt="screenshot-3" width="200">
-  <img src="https://iili.io/JYfwnpa.md.png" alt="screenshot-4" width="200">
-  <img src="https://iili.io/JYfjm7e.md.png" alt="screenshot-5" width="200">
-  <img src="https://iili.io/JYfjpku.md.png" alt="screenshot-6" width="200">
+  <img src="https://iili.io/JYfwHIj.md.png" alt="screenshot-1" width="300">
+  <img src="https://iili.io/JYfjymb.md.png" alt="screenshot-2" width="300">
+  <img src="https://iili.io/JYfwdLQ.md.png" alt="screenshot-3" width="300">
+  <img src="https://iili.io/JYfwnpa.md.png" alt="screenshot-4" width="300">
+  <img src="https://iili.io/JYfjm7e.md.png" alt="screenshot-5" width="300">
+  <img src="https://iili.io/JYfjpku.md.png" alt="screenshot-6" width="300">
 </p>
 
 <h2>🧐 Features</h2>
