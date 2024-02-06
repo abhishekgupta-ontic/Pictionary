@@ -66,7 +66,7 @@ io.on("connection", (client) => {
             client.join(name);
             res({code: 200, message: `Room ${name} created`});
 
-            client.emit("roundDetails", 1, rounds);
+            io.to(client.id).emit("roundDetails", 1, rounds);
 
             io.emit("addToGameList", {name: name, count: 1, isPrivate: password !== ""});
             console.log(`Room ${name} added to the game list.`);
@@ -99,7 +99,7 @@ io.on("connection", (client) => {
 
             const currRound = await redisClient.json_get(name, '.currRound');
             const rounds = await redisClient.json_get(name, '.rounds');
-            client.emit("roundDetails", currRound, rounds);
+            io.to(client.id).emit("roundDetails", currRound, rounds);
 
             if (user) {
                 console.log(`${username} Joined ${name} - redis`);
