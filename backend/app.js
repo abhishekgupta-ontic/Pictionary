@@ -207,7 +207,7 @@ io.on("connection", (client) => {
                 return;
             }
 
-            client.broadcast.emit('draw', data, username);
+            client.broadcast.to(name).emit('draw', data, username);
             await redisClient.json_set(name, '.canvasState', data);
         } catch (e) {
             console.log(e);
