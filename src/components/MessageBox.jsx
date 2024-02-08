@@ -3,6 +3,7 @@ import React, {useEffect, useState} from 'react';
 import {useConnectionState} from "../ConnectionStateContext.jsx";
 import LeaveRoom from "./LeaveRoom.jsx";
 import CurrUsers from "./currUsers.jsx";
+import {useRef} from "react";
 
 const MessageBox = () => {
     const [messages, setMessages] = useState([]);
@@ -11,6 +12,7 @@ const MessageBox = () => {
     const {playerName, setPlayerName} = useConnectionState();
     const {isStarted, setIsStarted} = useConnectionState();
     const {timer} = useConnectionState();
+    const messagesEndRef = useRef(null);
 
     useEffect(() => {
         socket.on("Join", (message) => {
@@ -24,6 +26,10 @@ const MessageBox = () => {
         });
     }, []);
 
+    useEffect(() => {
+        scrollToBottom();
+    }, [messages]);
+
     function sendMessage() {
         if (message.trim() === "") {
             return;
@@ -36,6 +42,10 @@ const MessageBox = () => {
         socket.emit("send-msg", message, roomName, playerName);
         setMessage("");
     }
+
+    const scrollToBottom = () => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    };
 
     return (
         <main className="container mx-auto max-w-md border rounded-md text-left bg-gradient-to-b from-gray-800 to-gray-700">
@@ -57,6 +67,7 @@ const MessageBox = () => {
             </span>
                         </div>
                     ))}
+                    <div ref={messagesEndRef}/>
                 </div>
 
             </div>
