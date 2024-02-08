@@ -25,6 +25,9 @@ const MessageBox = () => {
     }, []);
 
     function sendMessage() {
+        if (message.trim() === "") {
+            return;
+        }
         if (isStarted) {
             socket.emit("isGuessRight", roomName, playerName, message, timer);
             setMessage("");
@@ -66,6 +69,10 @@ const MessageBox = () => {
                     onChange={(e) => setMessage(e.target.value)}
                     onKeyDown={(e) => {
                         if (e.key === "Enter") {
+                            if (message.trim() === "") {
+                                return;
+                            }
+
                             sendMessage();
                         }
                     }}
