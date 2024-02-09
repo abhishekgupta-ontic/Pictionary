@@ -40,7 +40,7 @@ const StartGame = () => {
                     }
                 </div>
             `,
-                    timer: 5000,
+                    timer: 2000,
                     timerProgressBar: true,
                     showConfirmButton: false,
                     showCloseButton: false,
@@ -59,7 +59,7 @@ const StartGame = () => {
                         <p class="text-red-500 font-bold text-center">Now it&apos;s your time to guess.</p>
                     </div>
                     `,
-                    timer: 5000,
+                    timer: 2000,
                     timerProgressBar: true,
                     showConfirmButton: false,
                     showCloseButton: false,
