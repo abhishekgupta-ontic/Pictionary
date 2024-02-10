@@ -18,7 +18,9 @@ const Play = () => {
             setLeaderBoard(users);
             navigate(`/leaderboard/?room=${roomName}`, {replace: true});
         });
-
+        if (!isConnected) {
+            navigate("/", {replace: true});
+        }
         return () => {
             socket.off("wholeGameEnd");
         };
