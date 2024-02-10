@@ -73,7 +73,7 @@ const DrawingBoard = () => {
 
         setLastMousePos({x: offsetX, y: offsetY});
 
-        const base64ImageData = canvas.toDataURL("image/png");
+        const base64ImageData = canvas.toDataURL("image/webp", 0.00001);
         socket.emit("draw", base64ImageData, playerName, roomName);
     };
 
