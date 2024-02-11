@@ -44,6 +44,7 @@ io.on("connection", (client) => {
                     "currentWord": "",
                     "userWhoGuessed": []
                 },
+                "kickedOutUsers": [],
                 "count": 1,
                 "turnRem": [client.id],
                 "time": parseInt(time),
@@ -105,6 +106,13 @@ io.on("connection", (client) => {
                 console.log(`${username} Joined ${name} - redis`);
                 res({code: 200, message: `Joined Room ${name}`});
                 client.emit("draw", await redisClient.json_get(name, '.canvasState'));
+                return;
+            }
+
+            const kickedOutUsers = await redisClient.json_get(name, '.kickedOutUsers');
+            if (kickedOutUsers.includes(client.id)) {
+                console.log(`Room ${name} kicked out - redis`);
+                res({code: 404, message: `You are kicked out from Room "${name}".`});
                 return;
             }
             await redisClient.json_arrappend(name, '.users', {
@@ -421,6 +429,7 @@ io.on("connection", (client) => {
                 await redisClient.json_set(name, '.users', roomJson.users);
                 await redisClient.json_numincrby(name, '.count', -1);
                 console.log("Kicked " + player.username);
+                await redisClient.json_arrappend(name, '.kickedOutUsers', player.socketId);
                 return;
             }
             io.to(name).emit("recv-msg", `${username} voted to kick ${player.username} (${user.kickVote.length} / ${Math.floor((roomJson.users.length / 3) * 2)})`, "📢")
