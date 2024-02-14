@@ -404,6 +404,8 @@ io.on("connection", (client) => {
                     console.log("turn taken");
                     roomJson.turnRem = roomJson.turnRem.filter(id => id !== player.socketId);
                 }
+                io.to(player.socketId).emit("wholeGameEnd", roomJson.users);
+                io.to(name).emit("getPlayerList", roomJson.users);
                 const idxOfUser = roomJson.users.findIndex(user => user.socketId === player.socketId);
                 const newUsers = roomJson.users.filter(user => user.socketId !== player.socketId);
                 roomJson.users = newUsers;
@@ -420,12 +422,10 @@ io.on("connection", (client) => {
                     io.to(name).emit("getHostName", newTurn);
                 }
 
-                io.to(player.socketId).emit("wholeGameEnd", roomJson.users);
                 io.to(name).emit("recv-msg", `${username} voted to kick ${player.username} (${user.kickVote.length} / ${Math.floor(((roomJson.users.length + 1) / 3) * 2)})`, "📢");
                 io.sockets.sockets.get(player.socketId).leave(name);
                 io.to(name).emit("leave", `🏌️ ${player.username} has been Kicked Out`);
                 roomJson.users = roomJson.users.filter(user => user.socketId !== player.socketId);
-                io.to(name).emit("getPlayerList", roomJson.users);
                 await redisClient.json_set(name, '.users', roomJson.users);
                 await redisClient.json_numincrby(name, '.count', -1);
                 console.log("Kicked " + player.username);
