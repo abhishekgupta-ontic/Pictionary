@@ -23,8 +23,44 @@ const io = new Server(server, {
     }
 })
 
+async function redisSetup() {
+    try {
+        await redisClient.json_set('users', '.', []);
+        console.log("User Array Setup - Redis");
+    }
+    catch (e) {
+        console.log(e);
+    }
+}
+redisSetup();
+
 io.on("connection", (client) => {
     console.log('Client connected...', client.id);
+
+//  unique username
+    async function addUser() {
+        try {
+            let users = await redisClient.json_get('users', '.');
+            if (users.find(user => user.username === client.handshake.auth.playerName)) {
+                return false;
+            }
+            users.push({socketId: client.id, username: client.handshake.auth.playerName});
+            await redisClient.json_set('users', '.', users);
+            console.log("Username added");
+            return true;
+        } catch (e) {
+            console.log(e);
+        }
+    }
+    (async () => {
+        if (await addUser() === false) {
+            io.to(client.id).emit("notUnique", () => {
+                console.log("Username already exists");
+            })
+            client.disconnect();
+            console.log("User disconnected...");
+        }
+    })();
 
 //     createGame
     client.on("createGame", async (name, username, rounds, time, password, res) => {
@@ -464,6 +500,18 @@ io.on("connection", (client) => {
             console.log(e);
         }
     })
+
+//     disconnect
+    client.on("disconnect", async () => {
+        try {
+            let users = await redisClient.json_get('users', '.');
+            users = users.filter(user => user.socketId !== client.id);
+            await redisClient.json_set('users', '.', users);
+            console.log("Client disconnected...", client.id);
+        } catch (e) {
+            console.log(e);
+        }
+    });
 })
 
 io.on("disconnect", (client) => {
