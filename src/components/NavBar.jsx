@@ -3,9 +3,32 @@ import {socket} from "../socket.js";
 import {useConnectionState} from "../ConnectionStateContext.jsx";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import {useEffect} from "react";
 
 const NavBar = () => {
     const {isConnected, setIsConnected, playerName, setPlayerName} = useConnectionState();
+
+    useEffect(() => {
+        const handleNotUnique = () => {
+            setIsConnected(false);
+            toast.error("Username already taken", {
+                position: "top-center",
+                autoClose: 1000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: false,
+                draggable: true,
+                progress: undefined,
+                theme: "light"
+            });
+        };
+
+        socket.on("notUnique", handleNotUnique);
+
+        return () => {
+            socket.off("notUnique", handleNotUnique);
+        };
+    }, [setIsConnected]);
 
     function handleConnect() {
         if (playerName === "") {
@@ -22,6 +45,7 @@ const NavBar = () => {
             return;
         }
         if (!isConnected) {
+            socket.auth = {playerName};
             socket.connect();
             setIsConnected(true);
         } else {
