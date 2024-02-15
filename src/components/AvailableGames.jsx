@@ -14,7 +14,6 @@ const AvailableGames = () => {
     const [roomSet, setRoomSet] = useState(new Set());
 
     useEffect(() => {
-        console.log("useEffect AvailableGames");
         if (!isConnected) {
             setRooms([]);
         }

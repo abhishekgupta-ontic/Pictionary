@@ -37,7 +37,6 @@ const DrawingBoard = () => {
 
         socket.on("roundDetails", (currRound, totalRounds) => {
             setRounds({totalRounds: totalRounds, currRound: currRound});
-            console.log(rounds);
         });
 
         socket.on("draw", handleCanvasData);
