@@ -222,12 +222,14 @@ io.on("connection", (client) => {
         try {
             let roomKeys = await redisClient.keys('*');
             const roomPromises = roomKeys.map(async (room) => {
-                const count = await redisClient.json_get(room, '.count');
-                const isPrivate = await redisClient.json_get(room, '.password') !== "";
-                return {name: room, count: count, isPrivate: isPrivate};
+                if (room !== 'users') {
+                    const count = await redisClient.json_get(room, '.count');
+                    const isPrivate = await redisClient.json_get(room, '.password') !== "";
+                    return { name: room, count: count, isPrivate: isPrivate };
+                }
             });
 
-            const rooms = await Promise.all(roomPromises);
+            const rooms = (await Promise.all(roomPromises)).filter(room => room); // Filter out undefined rooms
             res(rooms);
         } catch (e) {
             console.log(e);
