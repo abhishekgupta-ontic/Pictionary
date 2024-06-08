@@ -6,11 +6,13 @@ const moment = require('moment');
 const {Server} = require("socket.io")
 const { words } = require('./word');
 const redis = require('ioredis-rejson');
+const dotenv = require('dotenv');
+dotenv.config();
 
 const redisClient = new redis({
-    port: 18829,          // Redis port
-    host: 'redis-18829.c267.us-east-1-4.ec2.cloud.redislabs.com',   // Redis host
-    password: 'j8DtiinZTW0k5FIz9eRvm27eZVB7gU6Z',   // Redis password
+    port: process.env.REDIS_PORT,
+    host: process.env.REDIS_HOST,
+    password: process.env.REDIS_PASSWORD,
 });
 redisClient.on('connect', () => {
     console.log('Connected to Redis Cloud successfully');
