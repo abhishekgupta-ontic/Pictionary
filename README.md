@@ -10,6 +10,7 @@
 
 <p id="description">Pictionary is not just a game; it's an artistic journey! Dive into the world of collaborative drawing and guessing, where creativity knows no bounds. Create or join rooms, unleash your artistic flair, and compete on the global leaderboard. Let the strokes of your imagination flow!</p>
 
+<p align="center" style="bold"> 1st Rank - WoC 6.0 (MSTC x IIT-GN Technical Council)</p>
 <h2>Project Gallery 🎨</h2>
 
 <p align="left">
