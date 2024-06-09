@@ -445,10 +445,10 @@ io.on("connection", (client) => {
                     roomJson.turnRem = roomJson.turnRem.filter(id => id !== player.socketId);
                 }
                 io.to(player.socketId).emit("wholeGameEnd", roomJson.users);
-                io.to(name).emit("getPlayerList", roomJson.users);
                 const idxOfUser = roomJson.users.findIndex(user => user.socketId === player.socketId);
                 const newUsers = roomJson.users.filter(user => user.socketId !== player.socketId);
                 roomJson.users = newUsers;
+                io.to(name).emit("getPlayerList", roomJson.users);
                 await redisClient.json_set(name, '.', roomJson);
 
                 if (roomJson.gameState.turn === player.socketId && roomJson.gameState.currentWord === "") {
