@@ -9,13 +9,15 @@ const Home = () => {
     const {isConnected, playerName} = useConnectionState();
     const {setIsStarted} = useConnectionState();
     const {setTimer} = useConnectionState();
-
+    const {setRounds} = useConnectionState();
 
     useEffect(() => {
         setIsStarted(false);
         setTimer(0);
     })
-
+    socket.on("roundDetails", (currRound, totalRounds) => {
+        setRounds({totalRounds: totalRounds, currRound: currRound});
+    });
     return (
         <main>
             {isConnected ? (
