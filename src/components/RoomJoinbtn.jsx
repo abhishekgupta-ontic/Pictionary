@@ -32,7 +32,8 @@ const RoomJoinButton = ({ room, isPrivate }) => {
 
         socket.emit("joinRoom", room, playerName, password, (response) => {
             if (response.code === 200) {
-                toast.success(`Joined Room "${room}"`, {
+                const joinedRoomName = response.roomName || room;
+                toast.success(response.message || `Joined Room "${joinedRoomName}"`, {
                     position: "top-center",
                     autoClose: 1000,
                     hideProgressBar: false,
@@ -42,8 +43,8 @@ const RoomJoinButton = ({ room, isPrivate }) => {
                     progress: undefined,
                     theme: "light",
                 });
-                setRoomName(room);
-                navigate(`/play/?room=${room}`);
+                setRoomName(joinedRoomName);
+                navigate(`/play/?room=${joinedRoomName}`);
             } else {
                 toast.error(response.message, {
                     position: "top-center",
