@@ -14,11 +14,15 @@ const CreateRoom = () => {
     const [rounds, setRounds] = useState(3);
     const [time, setTime] = useState(60);
     const [roomType, setRoomType] = useState("public");
+    const [validationError, setValidationError] = useState("");
 
     const navigate = useNavigate();
 
     async function handleCreate() {
-        if (roomName === "") {
+        const nextRoomName = roomName.trim();
+        setValidationError("");
+        if (nextRoomName === "") {
+            setValidationError("Room name cannot be empty");
             toast.error("Room name cannot be empty", {
                 position: "top-center",
                 autoClose: 1000,
@@ -30,6 +34,10 @@ const CreateRoom = () => {
                 theme: "light"
             });
             setIsCustom(false);
+            return;
+        }
+        if (nextRoomName.length > 32) {
+            setValidationError("Room names must be 32 characters or less");
             return;
         }
         let password = "";
@@ -51,10 +59,12 @@ const CreateRoom = () => {
             password = enteredPassword;
         }
 
-        socket.emit("createGame", roomName, playerName, rounds, time, password, (response) => {
+        socket.emit("createGame", nextRoomName, playerName.trim(), rounds, time, password, (response) => {
             setIsCreated(!isCreated);
-            if (response.code == 400) {
-                toast.error(`Room "${roomName}" already exists.`, {
+            if (response.code === 200) {
+                const createdRoomName = response.roomName || nextRoomName;
+                setRoomName(createdRoomName);
+                toast.success(response.message || `Created Room "${createdRoomName}"`, {
                     position: "top-center",
                     autoClose: 1000,
                     hideProgressBar: false,
@@ -64,8 +74,10 @@ const CreateRoom = () => {
                     progress: undefined,
                     theme: "light",
                 });
+                navigate(`/play/?room=${createdRoomName}`);
             } else {
-                toast.success(`Created Room "${roomName}"`, {
+                setValidationError(response.message || "Unable to create room");
+                toast.error(response.message || `Room "${nextRoomName}" could not be created.`, {
                     position: "top-center",
                     autoClose: 1000,
                     hideProgressBar: false,
@@ -74,8 +86,8 @@ const CreateRoom = () => {
                     draggable: true,
                     progress: undefined,
                     theme: "light",
+                    theme: "light",
                 });
-                navigate(`/play/?room=${roomName}`);
             }
         })
     }
@@ -93,7 +105,11 @@ const CreateRoom = () => {
                         type="text"
                         placeholder="Enter Room Name"
                         value={roomName}
-                        onChange={(e) => setRoomName(e.target.value)}
+                        maxLength={36}
+                        onChange={(e) => {
+                            setValidationError("");
+                            setRoomName(e.target.value);
+                        }}
                     />
                 ) : (
                     <div className="inline-block">
@@ -104,6 +120,7 @@ const CreateRoom = () => {
                                 value={rounds}
                                 onChange={(e) => setRounds(e.target.value)}
                             >
+                                <option value={1}>1</option>
                                 <option value={2}>2</option>
                                 <option value={3}>3</option>
                                 <option value={5}>5</option>
@@ -145,6 +162,9 @@ const CreateRoom = () => {
                 >
                     Create
                 </button>
+                {validationError && (
+                    <p className="text-red-300 font-mono text-sm mt-3">{validationError}</p>
+                )}
             </div>
             <ToastContainer
                 position="top-center"

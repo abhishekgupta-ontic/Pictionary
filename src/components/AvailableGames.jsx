@@ -85,18 +85,24 @@ const AvailableGames = () => {
                     {/*))}*/}
 
                     {Array.from(roomSet).map((room) => (
-                        <React.Fragment key={room.name}>
+                        <React.Fragment key={room.roomKey || room.name}>
                             <tr
                                 className="bg-gray-600 border-b border-gray-700 dark:bg-gray-700 dark:border-gray-800"
                             >
                                 <td className="px-6 py-4 font-medium whitespace-nowrap font-mono text-xl">
                                     🔥 {room.name}
+                                    {room.createdBy && (
+                                        <span className="block text-xs text-gray-300">Host: {room.createdBy}</span>
+                                    )}
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap font-mono text-lg">
-                                    {room.count} 👤
+                                    {room.count}/{room.maxPlayers || 8} 👤
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap font-mono text-lg">
                                     {room.isPrivate ? "🔐" : "🔓"}
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap font-mono text-xs text-gray-300">
+                                    {room.lastActiveAt ? new Date(room.lastActiveAt).toLocaleTimeString() : "New"}
                                 </td>
                                 <td className="px-6 py-4 text-right">
                                     <RoomJoinbtn room={room.name} isPrivate={room.isPrivate}/>

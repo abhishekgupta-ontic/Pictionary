@@ -10,11 +10,15 @@ const JoinRoom = () => {
     const {roomName, setRoomName} = useConnectionState();
     const [roomName1, setRoomName1] = useState("");
     const {playerName, setPlayerName} = useConnectionState();
+    const [validationError, setValidationError] = useState("");
 
     const navigate = useNavigate();
 
     async function handleJoin() {
-        if (roomName1 === "") {
+        const nextRoomName = roomName1.trim();
+        setValidationError("");
+        if (nextRoomName === "") {
+            setValidationError("Room name cannot be empty");
             toast.error("Room name cannot be empty", {
                 position: "top-center",
                 autoClose: 1000,
@@ -28,16 +32,31 @@ const JoinRoom = () => {
             return;
         }
         if (playerName === "") {
+            setValidationError("Please enter a player name");
             alert("Please enter a player name");
             return;
         }
 
         let password = "";
         const isPrivateResponse = await new Promise((resolve) => {
-            socket.emit("isPrivate", roomName1, (response) => {
+            socket.emit("isPrivate", nextRoomName, (response) => {
                 resolve(response);
             });
         });
+        if (isPrivateResponse === -1) {
+            setValidationError(`Room "${nextRoomName}" was not found`);
+            toast.error(`Room "${nextRoomName}" was not found`, {
+                position: "top-center",
+                autoClose: 1000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: false,
+                draggable: true,
+                progress: undefined,
+                theme: "light",
+            });
+            return;
+        }
 
         if (isPrivateResponse === true) {
             const { value: enteredPassword } = await Swal.fire({
@@ -58,9 +77,10 @@ const JoinRoom = () => {
             password = enteredPassword;
         }
 
-        socket.emit("joinRoom", roomName1, playerName, password, (response) => {
+        socket.emit("joinRoom", nextRoomName, playerName.trim(), password, (response) => {
             if (response.code === 200) {
-                toast.success(`Joined Room "${roomName1}"`, {
+                const joinedRoomName = response.roomName || nextRoomName;
+                toast.success(response.message || `Joined Room "${joinedRoomName}"`, {
                     position: "top-center",
                     autoClose: 1000,
                     hideProgressBar: false,
@@ -70,9 +90,10 @@ const JoinRoom = () => {
                     progress: undefined,
                     theme: "light",
                 });
-                setRoomName(roomName1);
-                navigate(`/play/?room=${roomName1}`);
+                setRoomName(joinedRoomName);
+                navigate(`/play/?room=${joinedRoomName}`);
             } else {
+                setValidationError(response.message || "Unable to join room");
                 toast.error(response.message, {
                     position: "top-center",
                     autoClose: 1000,
@@ -98,7 +119,11 @@ const JoinRoom = () => {
                     className="border-2 border-gray-500 rounded-md p-2 m-2 w-72  placeholder:text-center text-center"
                     type="text"
                     placeholder="Enter Room Name"
-                    onChange={(e) => setRoomName1(e.target.value)}
+                    maxLength={36}
+                    onChange={(e) => {
+                        setValidationError("");
+                        setRoomName1(e.target.value);
+                    }}
                     onKeyDown={(e) => {
                         if (e.key === "Enter") {
                             handleJoin();
@@ -111,6 +136,9 @@ const JoinRoom = () => {
                 >
                     Join
                 </button>
+                {validationError && (
+                    <p className="text-red-300 font-mono text-sm mt-3">{validationError}</p>
+                )}
             </div>
             <ToastContainer
                 position="top-center"
