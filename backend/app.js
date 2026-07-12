@@ -75,6 +75,11 @@ io.on("connection", (client) => {
                     "kickVote": []
                 }],
                 "canvasState": {},
+                "canvasMeta": {
+                    "updatedAt": new Date().toISOString(),
+                    "updatedBy": username,
+                    "bytes": 0
+                },
                 "chat": [{}],
                 "gameState": {
                     "turn": client.id,
@@ -257,6 +262,11 @@ io.on("connection", (client) => {
 
             client.broadcast.to(name).emit('draw', data, username);
             await redisClient.json_set(name, '.canvasState', data);
+            await redisClient.json_set(name, '.canvasMeta', {
+                updatedAt: new Date().toISOString(),
+                updatedBy: username,
+                bytes: typeof data === "string" ? data.length : 0
+            });
         } catch (e) {
             console.log(e);
         }
@@ -273,6 +283,12 @@ io.on("connection", (client) => {
             console.log("clearCanvas");
             io.to(name).emit('clearCanvas');
             await redisClient.json_set(name, '.canvasState', {});
+            await redisClient.json_set(name, '.canvasMeta', {
+                updatedAt: new Date().toISOString(),
+                updatedBy: username,
+                bytes: 0,
+                cleared: true
+            });
         } catch (e) {
             console.log(e);
         }
