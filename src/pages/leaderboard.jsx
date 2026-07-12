@@ -7,8 +7,10 @@ const Leaderboard = () => {
     const {leaderBoard, setLeaderBoard} = useConnectionState();
     const {isConnected} = useConnectionState();
     const navigate = useNavigate();
-    // Sort the leaderboard based on the score in descending order
-    const sortedLeaderboard = [...leaderBoard].sort((a, b) => b.score - a.score);
+    const getScore = (user) => parseInt(user.score, 10);
+    const sortedLeaderboard = [...leaderBoard].sort((a, b) => getScore(b) - getScore(a));
+    const currentPlayer = sortedLeaderboard.find((user) => user.socketId === socket.id);
+    const totalScore = sortedLeaderboard.reduce((total, user) => total + getScore(user), 0);
 
     useEffect(() => {
         // Update the leaderboard
@@ -64,6 +66,18 @@ const Leaderboard = () => {
             {!isConnected && navigate("/", {replace: true})}
             <div className="leaderboard-container mx-auto mt-8 p-6 bg-white rounded-md shadow-md max-w-md">
                 <h3 className="text-2xl font-bold mb-4 text-center">🏆 Leaderboard</h3>
+                <div className="bg-blue-50 border border-blue-200 rounded-md p-3 mb-4 text-sm font-mono text-blue-900">
+                    <p>Players: {sortedLeaderboard.length}</p>
+                    <p>Total score: {totalScore}</p>
+                    {currentPlayer && (
+                        <p>Your score: {currentPlayer.score}</p>
+                    )}
+                </div>
+                {sortedLeaderboard.length === 0 && (
+                    <div className="text-center text-gray-600 font-mono py-6">
+                        No leaderboard results were received.
+                    </div>
+                )}
                 <ol className="space-y-2">
                     {sortedLeaderboard.map((user, index) => (
                         <li
@@ -112,8 +126,13 @@ const Leaderboard = () => {
                                 🏅
                             </span>
                             )}
-                            <span className="text-lg font-semibold">{user.username}</span>
-                            <span className="text-xl">{user.score} points</span>
+                            <span className="text-lg font-semibold">
+                                {user.username || "Unknown player"}
+                                {user.socketId === socket.id && (
+                                    <span className="block text-sm font-mono">You</span>
+                                )}
+                            </span>
+                            <span className="text-xl">{getScore(user)} points</span>
                         </li>
                     ))}
                 </ol>
