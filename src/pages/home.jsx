@@ -6,7 +6,7 @@ import JoinRoom from "../components/JoinRoom.jsx";
 import {useConnectionState} from "../ConnectionStateContext.jsx";
 
 const Home = () => {
-    const {isConnected, playerName} = useConnectionState();
+    const {isConnected, playerName, connectionStatus, lastSocketError} = useConnectionState();
     const {setIsStarted} = useConnectionState();
     const {setTimer} = useConnectionState();
     const {setRounds} = useConnectionState();
@@ -32,8 +32,13 @@ const Home = () => {
             ) : (
                 <div className="flex flex-col items-center">
                     <h1 className="text-4xl text-center mt-12 font-mono">
-                        🔗 Please connect to the server to play 🎮
+                        🔗 {connectionStatus === "connecting" || connectionStatus === "reconnecting" ? "Connecting to the server..." : "Please connect to the server to play 🎮"}
                     </h1>
+                    {lastSocketError && (
+                        <p className="mt-4 text-red-600 font-mono text-center max-w-2xl">
+                            Last connection error: {lastSocketError}
+                        </p>
+                    )}
                     <img src="/istockphoto-1432965053-2048x2048.webp" className="w-full max-w-[50%] mt-10"
                          alt="Server Connection Image"/>
                 </div>

@@ -1,3 +1,11 @@
 import { io } from 'socket.io-client';
 
-export const socket = io("https://pictionary-d0c1.onrender.com", {autoConnect: false});
+export const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || window.location.origin;
+
+export const socket = io(SOCKET_URL, {
+    autoConnect: false,
+    reconnection: true,
+    reconnectionAttempts: 5,
+    reconnectionDelay: 1000,
+    timeout: 6000,
+});
