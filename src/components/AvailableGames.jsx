@@ -8,6 +8,7 @@ import RoomJoinbtn from "./RoomJoinbtn.jsx";
 
 const AvailableGames = () => {
     const {isConnected} = useConnectionState();
+    const {connectionStatus, lastSocketError} = useConnectionState();
     const {rooms, setRooms} = useConnectionState();
     const {isCreated} = useConnectionState();
 
@@ -44,6 +45,9 @@ const AvailableGames = () => {
     }, [isConnected, isCreated]);
 
     function refreshRoomList() {
+        if (!isConnected || connectionStatus === "connecting" || connectionStatus === "reconnecting") {
+            return;
+        }
         const handleGetRooms = (room) => {
             setRooms(room);
             setRoomSet(new Set(room));
@@ -56,11 +60,17 @@ const AvailableGames = () => {
                 <h1 className="text-3xl font-mono text-black mb-4 mt-4 bg-green-500">Available Rooms 🏘️</h1>
                 <button
                     onClick={refreshRoomList}
-                    className="text-white text-3xl rounded-md ml-4 focus:outline-none"
+                    disabled={!isConnected || connectionStatus === "connecting" || connectionStatus === "reconnecting"}
+                    className="text-white text-3xl rounded-md ml-4 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     🔄
                 </button>
             </div>
+            {lastSocketError && (
+                <p className="text-center text-sm font-mono text-red-900 bg-red-100 mx-3 mb-2 rounded">
+                    Room list may be stale: {lastSocketError}
+                </p>
+            )}
             <div
                 className="relative overflow-x-auto max-h-40 overflow-y-auto bg-gradient-to-b from-gray-800 to-gray-700 p-3 rounded-md">
                 <table className="w-full text-sm text-white">

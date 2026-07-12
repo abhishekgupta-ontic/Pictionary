@@ -4,6 +4,9 @@ const ConnectionStateContext = createContext();
 
 export const ConnectionStateProvider = ({ children }) => {
     const [isConnected, setIsConnected] = useState(false);
+    const [connectionStatus, setConnectionStatus] = useState("disconnected");
+    const [lastSocketError, setLastSocketError] = useState("");
+    const [lastConnectedAt, setLastConnectedAt] = useState("");
     const [rooms, setRooms] = useState([]);
     const [isCreated, setIsCreated] = useState(false);
     const [playerName, setPlayerName] = useState("");
@@ -15,7 +18,7 @@ export const ConnectionStateProvider = ({ children }) => {
     const [rounds, setRounds] = useState([]);
 
     return (
-        <ConnectionStateContext.Provider value={{ isConnected, setIsConnected, rooms, setRooms, isCreated, setIsCreated, playerName, setPlayerName, roomName, setRoomName, isStarted, setIsStarted, hostName, setHostName, leaderBoard, setLeaderBoard, timer, setTimer, rounds, setRounds}}>
+        <ConnectionStateContext.Provider value={{ isConnected, setIsConnected, connectionStatus, setConnectionStatus, lastSocketError, setLastSocketError, lastConnectedAt, setLastConnectedAt, rooms, setRooms, isCreated, setIsCreated, playerName, setPlayerName, roomName, setRoomName, isStarted, setIsStarted, hostName, setHostName, leaderBoard, setLeaderBoard, timer, setTimer, rounds, setRounds}}>
             {children}
         </ConnectionStateContext.Provider>
     );

@@ -9,6 +9,7 @@ import Swal from "sweetalert2";
 const CreateRoom = () => {
     const {roomName, setRoomName} = useConnectionState();
     const {isCreated, setIsCreated} = useConnectionState();
+    const {isConnected, connectionStatus} = useConnectionState();
     const {playerName, setPlayerName} = useConnectionState();
     const [isCustom, setIsCustom] = useState(false)
     const [rounds, setRounds] = useState(3);
@@ -18,6 +19,19 @@ const CreateRoom = () => {
     const navigate = useNavigate();
 
     async function handleCreate() {
+        if (!isConnected || connectionStatus === "connecting" || connectionStatus === "reconnecting") {
+            toast.error("Connect to the server before creating a room", {
+                position: "top-center",
+                autoClose: 1000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: false,
+                draggable: true,
+                progress: undefined,
+                theme: "light"
+            });
+            return;
+        }
         if (roomName === "") {
             toast.error("Room name cannot be empty", {
                 position: "top-center",
@@ -141,7 +155,8 @@ const CreateRoom = () => {
                 </button>
                 <button
                     onClick={handleCreate}
-                    className="bg-green-500 text-white font-bold py-2 px-3 rounded-md hover:bg-green-400 focus:outline-none focus:ring focus:border-green-300"
+                    disabled={!isConnected || connectionStatus === "connecting" || connectionStatus === "reconnecting"}
+                    className="bg-green-500 text-white font-bold py-2 px-3 rounded-md hover:bg-green-400 focus:outline-none focus:ring focus:border-green-300 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                     Create
                 </button>
