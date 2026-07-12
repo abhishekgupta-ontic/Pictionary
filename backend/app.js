@@ -36,6 +36,39 @@ async function redisSetup() {
 }
 redisSetup();
 
+const MAX_CHAT_MESSAGE_LENGTH = 160;
+const MAX_CHAT_HISTORY = 60;
+const CHAT_RATE_WINDOW_MS = 3000;
+const CHAT_RATE_LIMIT = 5;
+const chatRateLimit = new Map();
+
+const normalizeChatMessage = (message = "") => message.trim().slice(0, MAX_CHAT_MESSAGE_LENGTH);
+
+const isChatRateLimited = (socketId) => {
+    const now = Date.now();
+    const bucket = chatRateLimit.get(socketId) || {startedAt: now, count: 0};
+    if (now - bucket.startedAt > CHAT_RATE_WINDOW_MS) {
+        bucket.startedAt = now;
+        bucket.count = 0;
+    }
+    bucket.count += 1;
+    chatRateLimit.set(socketId, bucket);
+    return bucket.count > CHAT_RATE_LIMIT;
+};
+
+const appendChatHistory = async (roomName, username, message, type = "regular") => {
+    const roomJson = await redisClient.json_get(roomName, '.');
+    const chat = Array.isArray(roomJson.chat) ? roomJson.chat : [];
+    chat.push({
+        username,
+        message,
+        type,
+        sentAt: new Date().toISOString()
+    });
+    roomJson.chat = chat.slice(-MAX_CHAT_HISTORY);
+    await redisClient.json_set(roomName, '.', roomJson);
+};
+
 io.on("connection", (client) => {
     console.log('Client connected...', client.id);
 
@@ -75,7 +108,7 @@ io.on("connection", (client) => {
                     "kickVote": []
                 }],
                 "canvasState": {},
-                "chat": [{}],
+                "chat": [],
                 "gameState": {
                     "turn": client.id,
                     "username": username,
@@ -168,6 +201,7 @@ io.on("connection", (client) => {
             res({code: 200, message: `Joined Room ${name}`});
 
             io.to(name).emit("Join", `👋🏻 ${username} joined`);
+            await appendChatHistory(name, "👋🏻", `${username} joined`, "join");
             client.emit("draw", await redisClient.json_get(name, '.canvasState'));
             await redisClient.json_numincrby(name, '.count', 1);
         } catch (e) {
@@ -206,6 +240,7 @@ io.on("connection", (client) => {
             client.leave(name);
             console.log(`User ${username} left ${name}`);
             io.to(name).emit("leave", `🏃 ${username} left`);
+            await appendChatHistory(name, "🏃", `${username} left`, "leave");
             io.to(name).emit("getPlayerList", roomJson.users);
             await redisClient.json_numincrby(name, '.count', -1);
             if (await redisClient.json_get(name, '.count') === 0) {
@@ -240,9 +275,26 @@ io.on("connection", (client) => {
     });
 
 //    send-chat-message
-    client.on("send-msg", (message, name, username) => {
-        console.log(`User ${username} sent message ${message} to ${name}`);
-        io.to(name).emit("recv-msg", message, username);
+    client.on("send-msg", async (message, name, username) => {
+        try {
+            const safeMessage = normalizeChatMessage(message);
+            if (!safeMessage) {
+                return;
+            }
+            if (isChatRateLimited(client.id)) {
+                io.to(client.id).emit("recv-msg", "You are sending messages too quickly", "⚠️");
+                return;
+            }
+            if (message.length > MAX_CHAT_MESSAGE_LENGTH) {
+                io.to(client.id).emit("recv-msg", `Messages are limited to ${MAX_CHAT_MESSAGE_LENGTH} characters`, "⚠️");
+                return;
+            }
+            console.log(`User ${username} sent message ${safeMessage} to ${name}`);
+            await appendChatHistory(name, username, safeMessage);
+            io.to(name).emit("recv-msg", safeMessage, username);
+        } catch (e) {
+            console.log(e);
+        }
     });
 
 //     draw
@@ -318,6 +370,7 @@ io.on("connection", (client) => {
             io.to(name).emit("startGame", timer);
             io.to(name).emit("wordLength", word.length);
             io.to(name).emit("recv-msg", `Game started`, "🚀");
+            await appendChatHistory(name, "🚀", "Game started", "system");
             console.log("game started at " + name);
 
             let currRound = await redisClient.json_get(name, '.currRound');
@@ -325,6 +378,12 @@ io.on("connection", (client) => {
 
             setTimeout(async () => {
                 io.to(name).emit("endGame", word);
+                io.to(name).emit("roundSummary", {
+                    word,
+                    round: currRound,
+                    totalRounds,
+                    remainingTurns: turnTaken.length
+                });
                 // io.to(name).emit("recv-msg", `Game ended - The Word was ${word}`, "📢");
 
                 // clear canvas
@@ -385,9 +444,17 @@ io.on("connection", (client) => {
 //     isGuessRight
     client.on("isGuessRight", async (name, username, word, timer) => {
         try {
+            const guess = normalizeChatMessage(word);
+            if (!guess) {
+                return;
+            }
+            if (isChatRateLimited(client.id)) {
+                io.to(client.id).emit("recv-msg", "Slow down before guessing again", "⚠️");
+                return;
+            }
             const currWord = await redisClient.json_get(name, '.gameState.currentWord');
             const userWhoGuessed = await redisClient.json_get(name, '.gameState.userWhoGuessed');
-            if (currWord.toLowerCase() === word.toLowerCase()) {
+            if (currWord.toLowerCase() === guess.toLowerCase()) {
                 if (userWhoGuessed.includes(client.id)) {
                     console.log("already guessed");
                     return;
@@ -398,6 +465,7 @@ io.on("connection", (client) => {
 
                 io.to(client.id).emit("rightWord", currWord);
                 io.to(name).emit("recv-msg", `${randomJoy} ${username} guessed the word correctly`, "📢");
+                await appendChatHistory(name, "📢", `${randomJoy} ${username} guessed the word correctly`, "system");
 
                 let roomJson = await redisClient.json_get(name, '.');
                 // update score
@@ -409,19 +477,26 @@ io.on("connection", (client) => {
                 });
                 await redisClient.json_set(name, '.users', roomJson.users);
                 await redisClient.json_arrappend(name, '.gameState.userWhoGuessed', client.id);
+                io.to(name).emit("guessProgress", {
+                    username,
+                    guessedCount: userWhoGuessed.length,
+                    totalGuessers: Math.max(roomJson.users.length - 1, 1)
+                });
                 console.log("right");
             }
             else {
-                const distance = levenshtein_distance(currWord.toLowerCase(), word.toLowerCase());
+                const distance = levenshtein_distance(currWord.toLowerCase(), guess.toLowerCase());
                 if (userWhoGuessed.includes(client.id) && distance <= 1) {
                     console.log("already guessed");
                     return;
                 }
                 if (distance <= 1) {
                     io.to(name).emit("recv-msg", `${username} is so close to the word`, "📢");
+                    await appendChatHistory(name, "📢", `${username} is so close to the word`, "system");
                     return;
                 }
-                io.to(name).emit("recv-msg", word, username);
+                await appendChatHistory(name, username, guess);
+                io.to(name).emit("recv-msg", guess, username);
             }
         } catch (e) {
             console.log(e);
@@ -465,6 +540,7 @@ io.on("connection", (client) => {
                 io.to(name).emit("recv-msg", `${username} voted to kick ${player.username} (${user.kickVote.length} / ${Math.floor(((roomJson.users.length + 1) / 3) * 2)})`, "📢");
                 io.sockets.sockets.get(player.socketId).leave(name);
                 io.to(name).emit("leave", `🏌️ ${player.username} has been Kicked Out`);
+                await appendChatHistory(name, "🏌️", `${player.username} has been kicked out`, "leave");
                 roomJson.users = roomJson.users.filter(user => user.socketId !== player.socketId);
                 await redisClient.json_set(name, '.users', roomJson.users);
                 await redisClient.json_numincrby(name, '.count', -1);
@@ -473,6 +549,7 @@ io.on("connection", (client) => {
                 return;
             }
             io.to(name).emit("recv-msg", `${username} voted to kick ${player.username} (${user.kickVote.length} / ${Math.floor((roomJson.users.length / 3) * 2)})`, "📢")
+            await appendChatHistory(name, "📢", `${username} voted to kick ${player.username}`, "system");
             await redisClient.json_set(name, '.users', roomJson.users);
             console.log("kick vote");
         } catch (e) {

@@ -11,6 +11,8 @@ const StartGame = () => {
     const { timer, setTimer } = useConnectionState();
     const [currWord, setCurrWord] = useState("");
     const [wordLength, setWordLength] = useState(0);
+    const [guessProgress, setGuessProgress] = useState(null);
+    const [roundSummary, setRoundSummary] = useState(null);
 
     useEffect(() => {
         socket.emit("getHostName", roomName);
@@ -27,6 +29,7 @@ const StartGame = () => {
         socket.on("endGame", (word) => {
             setIsStarted(false);
             setCurrWord("");
+            setGuessProgress(null);
             if (hostName.turn !== socket.id) {
                 Swal.fire({
                     title: 'Time Over',
@@ -72,6 +75,26 @@ const StartGame = () => {
             }
         });
 
+        socket.on("guessProgress", (progress) => {
+            setGuessProgress(progress);
+        });
+
+        socket.on("roundSummary", (summary) => {
+            setRoundSummary(summary);
+            Swal.fire({
+                title: 'Round Summary',
+                html: `
+                    <div class="bg-blue-100 p-4 rounded-md">
+                        <p class="text-blue-800 font-bold">Round ${summary.round}/${summary.totalRounds}</p>
+                        <p class="text-red-500">Word was: <strong>${summary.word}</strong></p>
+                    </div>
+                `,
+                timer: 1800,
+                timerProgressBar: true,
+                showConfirmButton: false,
+            });
+        });
+
         socket.on("wordLength", (wordLength) => {
             setWordLength(wordLength);
         });
@@ -91,6 +114,7 @@ const StartGame = () => {
             socket.off("startGame");
             socket.off("getHostName");
             socket.off("endGame");
+            socket.off("guessProgress");
             socket.off("wordLength");
             socket.off("rightWord");
         };
@@ -110,6 +134,11 @@ const StartGame = () => {
                     <p className={`font-bold text-${timer > 0 ? 'yellow' : 'red'}-500 whitespace-nowrap`}>
                         {timer > 0 ? `Time remaining: ${timer} seconds` : 'Game in progress'}
                     </p>
+                    {guessProgress && (
+                        <p className="font-semibold text-sm text-blue-700 whitespace-nowrap">
+                            Guessed: {guessProgress.guessedCount}/{guessProgress.totalGuessers}
+                        </p>
+                    )}
                 </div>
             ) : (
                 hostName.turn === socket.id && !isStarted ? (
@@ -158,6 +187,11 @@ const StartGame = () => {
                     <p className="font-bold text-gray-800 text-nowrap " style={{ whiteSpace: 'nowrap' }}>
                             Waiting for <span className="text-blue-600">{hostName.username}</span> to start the game
                         </p>
+                        {roundSummary && (
+                            <p className="text-sm text-gray-600 font-mono">
+                                Last word: {roundSummary.word}
+                            </p>
+                        )}
                     </div>
                 )
             )}
