@@ -18,6 +18,12 @@ const CreateRoom = () => {
 
     const navigate = useNavigate();
 
+    /**
+     * Creates a room with the configured settings and navigates to it on success.
+     *
+     * Private rooms require a password. Room creation is skipped when the client is
+     * disconnected, the room name is empty, or the password prompt is cancelled.
+     */
     async function handleCreate() {
         if (!isConnected || connectionStatus === "connecting" || connectionStatus === "reconnecting") {
             toast.error("Connect to the server before creating a room", {
