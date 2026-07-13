@@ -78,6 +78,11 @@ const NavBar = () => {
         };
     }, [setConnectionStatus, setIsConnected, setLastConnectedAt, setLastSocketError]);
 
+    /**
+     * Connects or disconnects the player based on the current connection state.
+     *
+     * Displays an error notification when the player name is empty.
+     */
     function handleConnect() {
         if (playerName.trim() === "") {
             toast.error("Please Enter Player name", {

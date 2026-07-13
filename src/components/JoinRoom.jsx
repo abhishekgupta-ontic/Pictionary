@@ -14,6 +14,11 @@ const JoinRoom = () => {
 
     const navigate = useNavigate();
 
+    /**
+     * Validates the join request and joins the specified room.
+     *
+     * Prompts for a password when the room is private and navigates to the play view after a successful join.
+     */
     async function handleJoin() {
         if (!isConnected || connectionStatus === "connecting" || connectionStatus === "reconnecting") {
             toast.error("Connect to the server before joining a room", {

@@ -44,6 +44,9 @@ const AvailableGames = () => {
         };
     }, [isConnected, isCreated]);
 
+    /**
+     * Refreshes the available room list when the socket connection is ready.
+     */
     function refreshRoomList() {
         if (!isConnected || connectionStatus === "connecting" || connectionStatus === "reconnecting") {
             return;
